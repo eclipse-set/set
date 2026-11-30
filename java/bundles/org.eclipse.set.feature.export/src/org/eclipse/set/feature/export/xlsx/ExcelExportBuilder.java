@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -49,6 +51,7 @@ import org.apache.xmlbeans.XmlObject;
 import org.eclipse.core.runtime.Assert;
 import org.eclipse.set.basis.FreeFieldInfo;
 import org.eclipse.set.basis.OverwriteHandling;
+import org.eclipse.set.basis.Pair;
 import org.eclipse.set.basis.ToolboxPaths;
 import org.eclipse.set.basis.ToolboxPaths.ExportPathExtension;
 import org.eclipse.set.basis.constants.ExportType;
@@ -62,6 +65,7 @@ import org.eclipse.set.model.tablemodel.CompareStateCellContent;
 import org.eclipse.set.model.tablemodel.CompareTableCellContent;
 import org.eclipse.set.model.tablemodel.CompareTableFootnoteContainer;
 import org.eclipse.set.model.tablemodel.FootnoteContainer;
+import org.eclipse.set.model.tablemodel.MultiColorCellContent;
 import org.eclipse.set.model.tablemodel.PlanCompareRow;
 import org.eclipse.set.model.tablemodel.PlanCompareRowType;
 import org.eclipse.set.model.tablemodel.SimpleFootnoteContainer;
@@ -357,6 +361,8 @@ public class ExcelExportBuilder implements TableExport {
 					compareTableContent.getMainPlanCellContent());
 			case final CompareStateCellContent compareStateContent -> createRichTextCell(
 					compareStateContent);
+			case final MultiColorCellContent multiColorCellContent -> createRichTextCell(
+					multiColorCellContent);
 			default -> throw new IllegalArgumentException(
 					"Unexpected value: " + content);
 		};
@@ -390,6 +396,58 @@ public class ExcelExportBuilder implements TableExport {
 		}
 
 		return richtText;
+	}
+
+	private static XSSFRichTextString createRichTextCell(
+			final MultiColorCellContent multiColorCellContent) {
+		final XSSFRichTextString result = new XSSFRichTextString();
+		multiColorCellContent.getValue()
+				.stream()
+				.filter(content -> content.getMultiColorValue() != null
+						&& !content.getMultiColorValue().isEmpty())
+				.map(content -> {
+					if (content.getMultiColorValue() == null
+							|| content.getMultiColorValue().isEmpty()) {
+						return new Pair<>(null, content.getStringFormat());
+					}
+					if (content.isDisableMultiColor()) {
+						return new Pair<>(null,
+								content.getStringFormat()
+										.replace(content.getFormatPlaceHolder(),
+												content.getMultiColorValue()));
+					}
+					return new Pair<>(content.getMultiColorValue(), content
+							.getStringFormat()
+							.replace(content.getFormatPlaceHolder(),
+									content.getMultiColorValue()
+											+ content.getMultiColorValue()));
+				})
+				.forEach(pair -> {
+					result.append(pair.getSecond() + System.lineSeparator());
+					if (pair.getFirst() != null) {
+						final List<Integer> multiColorValueIndexes = Pattern
+								.compile(pair.getFirst().toString()
+										+ pair.getFirst().toString())
+								.matcher(pair.getSecond())
+								.results()
+								.map(MatchResult::start)
+								.toList();
+						final int multiColorValueLenght = pair.getFirst()
+								.toString()
+								.length();
+						multiColorValueIndexes.forEach(index -> {
+							result.applyFont(index.intValue(),
+									index.intValue() + multiColorValueLenght,
+									cellOldValueFont);
+							result.applyFont(
+									index.intValue() + multiColorValueLenght,
+									index.intValue()
+											+ 2 * multiColorValueLenght,
+									cellNewValueFont);
+						});
+					}
+				});
+		return result;
 	}
 
 	private static XSSFCellStyle getCompareTableCellStyle(

@@ -11,7 +11,6 @@ package org.eclipse.set.model.tablemodel.provider;
 import org.eclipse.emf.common.EMFPlugin;
 
 import org.eclipse.emf.common.util.ResourceLocator;
-
 import org.eclipse.set.model.planpro.PlanPro.provider.PlanProEditPlugin;
 
 /**
