@@ -908,6 +908,7 @@ class SskwTransformator extends AbstractPlanPro2TableModelTransformator {
 		return components.map [
 			val multiColorContent = TablemodelFactory.eINSTANCE.
 				createMultiColorContent
+			multiColorContent.formatPlaceHolder = "%s"
 			// Only rendered multicolor by DIFF state
 			multiColorContent.disableMultiColor = true
 			val actuator = actuatorNumberSelector.apply(it)
@@ -922,7 +923,7 @@ class SskwTransformator extends AbstractPlanPro2TableModelTransformator {
 				fillPositionSupplementCondition.apply(it)
 			if (austauschAntriebe?.wert !== null && austauschAntriebe?.wert) {
 				multiColorContent.multiColorValue = noOfActuators.toString
-				multiColorContent.stringFormat = '''%s«IF fillPositionCondition» («position»)«ENDIF»'''
+				multiColorContent.stringFormat = '''«multiColorContent.formatPlaceHolder»«IF fillPositionCondition» («position»)«ENDIF»'''
 			} else {
 				multiColorContent.multiColorValue = null
 				multiColorContent.stringFormat = '''«noOfActuators»«IF fillPositionCondition» («position»)«ENDIF»'''
