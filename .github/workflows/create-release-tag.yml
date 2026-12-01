@@ -7,6 +7,15 @@ on:
       version:
         description: 'Release version. Format: <major>.<minor>.<patch>(.<tag>)'
         required: true
+      browserVersion:
+        description: 'Browser Release version. Format: <major>.<minor>.<patch>(.<tag>)'
+        required: false
+      modelVersion:
+        description: 'Model Release version. Format: <major>.<minor>.<patch>(.<tag>)'
+        required: false
+      plazLSTVersion:
+        description: 'PlaZ-LST Release version. Format: <major>.<minor>.<patch>(.<tag>)'
+        required: false
       citag:
         description: 'Optional tag to identify runs via the API. Displayed in run name.'
         required: false
@@ -21,5 +30,27 @@ jobs:
       contents: write
     with:
       version: ${{ inputs.version }}
-      target: "java/bundles/org.eclipse.set.releng.target/org.eclipse.set.releng.target.target"
       pom: "java/pom.xml"
+    
+  update-target:
+    runs-on: ubunte-latest
+    steps:
+      - name: Install xmlstarlet
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xmlstarlet
+
+      - name: Update target platform repo
+        shell: bash
+        run: |
+          xmlstarlet ed --inplace \
+            -u "target/locations/location[label="SET Browser"]/dependencies/dependency/version" \
+            -v '${{ inputs.browserVersion }}' \
+            -u "target/locations/location[label="SET Model"]/dependencies/dependency/version" \
+            -v '${{ inputs.modelVersion }}' \
+            -u "target/locations/location[label="SET PlaZ-LST"]/dependencies/dependency/version" \
+            -v '${{ inputs.plazLSTVersion }}' \
+            -u "/target/locations/location/repositories/repository/url[starts-with(., 'https://maven.pkg.github.com/eclipse-set/')]" \
+            -x 'concat("https://maven.pkg.github.com/${{ github.repository_owner }}/", substring-after(., "https://maven.pkg.github.com/eclipse-set/"))' \
+            java/bundles/org.eclipse.set.releng.target/org.eclipse.set.releng.target.target
