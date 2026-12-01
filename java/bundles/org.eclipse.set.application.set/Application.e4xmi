@@ -75,10 +75,10 @@
   <handlers xmi:id="_rXb00OdFEfGgGMWpUkIOrA" elementId="org.eclipse.set.application.set.handler.readReferencePlanHandler" contributionURI="bundleclass://org.eclipse.set.application/org.eclipse.set.application.handler.ReadReferencePlanHandler" command="_kN4_QOdFEfGgGMWpUkIOrA"/>
   <handlers xmi:id="_dk3dwOf-EfGZn-b1fxdNPg" elementId="org.eclipse.set.application.set.handler.readEquivalentPlanHanlder" contributionURI="bundleclass://org.eclipse.set.application/org.eclipse.set.application.handler.ReadEquivalentPlanHandler" command="_eonZwOf-EfGZn-b1fxdNPg"/>
   <bindingTables xmi:id="_D9x1nh5jEeW1jPyxhgRGUg" bindingContext="_D9x1mR5jEeW1jPyxhgRGUg">
-    <bindings xmi:id="_D9x1nx5jEeW1jPyxhgRGUg" keySequence="M1+Q" command="_D9x1nB5jEeW1jPyxhgRGUg"/>
-    <bindings xmi:id="_D9x1oh5jEeW1jPyxhgRGUg" keySequence="M1+O" command="_D9x1oB5jEeW1jPyxhgRGUg"/>
-    <bindings xmi:id="_D9x1pR5jEeW1jPyxhgRGUg" keySequence="M1+S" command="_D9x1ox5jEeW1jPyxhgRGUg"/>
-    <bindings xmi:id="_D9x1qB5jEeW1jPyxhgRGUg" keySequence="M1+A" command="_D9x1ph5jEeW1jPyxhgRGUg"/>
+    <bindings xmi:id="_D9x1nx5jEeW1jPyxhgRGUg" keySequence="M1+Q" command="_D9x1nB5jEeW1jPyxhgRGUg"><tags>type:user</tags></bindings>
+    <bindings xmi:id="_D9x1oh5jEeW1jPyxhgRGUg" keySequence="M1+O" command="_D9x1oB5jEeW1jPyxhgRGUg"><tags>type:user</tags></bindings>
+    <bindings xmi:id="_D9x1pR5jEeW1jPyxhgRGUg" keySequence="M1+S" command="_D9x1ox5jEeW1jPyxhgRGUg"><tags>type:user</tags></bindings>
+    <bindings xmi:id="_D9x1qB5jEeW1jPyxhgRGUg" keySequence="M1+A" command="_D9x1ph5jEeW1jPyxhgRGUg"><tags>type:user</tags></bindings>
   </bindingTables>
   <rootContext xmi:id="_D9x1mR5jEeW1jPyxhgRGUg" elementId="org.eclipse.ui.contexts.dialogAndWindow" name="In Dialog and Windows">
     <children xmi:id="_D9x1mh5jEeW1jPyxhgRGUg" elementId="org.eclipse.ui.contexts.window" name="In Windows"/>
