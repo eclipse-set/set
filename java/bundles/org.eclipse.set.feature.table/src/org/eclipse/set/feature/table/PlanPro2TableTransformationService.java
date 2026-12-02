@@ -87,7 +87,7 @@ public abstract class PlanPro2TableTransformationService extends
 			throw new IllegalArgumentException(
 					"Unsupport type of operational area: " //$NON-NLS-1$
 							+ areas.get(0).getClass().getName());
-		} catch (final IllegalArgumentException e) {
+		} catch (final Exception e) {
 			throw new IllegalArgumentException(e);
 		}
 

@@ -172,9 +172,11 @@ public final class SsksTransformationService extends
 			}
 
 			return false;
-		} catch (final Exception e) {
+		} catch (final ClassCastException e) {
 			throw new IllegalArgumentException("Wrong operational area type: " //$NON-NLS-1$
 					+ areas.getFirst().getClass().getName());
+		} catch (final Exception e) {
+			throw new RuntimeException(e);
 		}
 
 	}

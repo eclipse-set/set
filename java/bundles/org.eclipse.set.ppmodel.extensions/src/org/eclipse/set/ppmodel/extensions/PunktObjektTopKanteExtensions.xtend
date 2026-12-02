@@ -174,7 +174,18 @@ class PunktObjektTopKanteExtensions extends BasisObjektExtensions {
 	def static boolean isWirkrichtungTopDirection(
 		Punkt_Objekt_TOP_Kante_AttributeGroup singlePoint) {
 		val wirkrichtung = singlePoint?.wirkrichtung?.wert
-
+		if (wirkrichtung !== null) {
+			switch (wirkrichtung) {
+				case ENUM_WIRKRICHTUNG_IN,
+				case ENUM_WIRKRICHTUNG_BEIDE:
+					return true
+				case ENUM_WIRKRICHTUNG_GEGEN:
+					return false
+				default:
+					throw new UnsupportedOperationException(
+				'''POTK: «singlePoint.identitaet» has illegal wirkrichtung''')
+			}
+		}
 		if (wirkrichtung !== null &&
 			(wirkrichtung === ENUM_WIRKRICHTUNG_GEGEN ||
 				wirkrichtung === ENUM_WIRKRICHTUNG_IN)) {
@@ -241,7 +252,8 @@ class PunktObjektTopKanteExtensions extends BasisObjektExtensions {
 		if (potkCoordinate === null) {
 			return null;
 		}
-		return potkCoordinate?.coordinate?.getStreckeKmThroughProjection(strecke)
+		return potkCoordinate?.coordinate?.
+			getStreckeKmThroughProjection(strecke)
 	}
 
 	/**
@@ -273,8 +285,7 @@ class PunktObjektTopKanteExtensions extends BasisObjektExtensions {
 		]
 
 		val nearestRoutePointMeter = nearestRoutePoint.key.streckeMeter.wert
-		val distance = nearestRoutePoint.value -
-			projectionDistance
+		val distance = nearestRoutePoint.value - projectionDistance
 		val projectionMeter = nearestRoutePointMeter - distance
 		return (projectionMeter / BigDecimal.valueOf(1000))
 	}
