@@ -40,7 +40,7 @@
     <stringAttribute key="org.eclipse.jdt.junit.TEST_KIND" value="org.eclipse.jdt.junit.loader.junit5"/>
     <booleanAttribute key="org.eclipse.jdt.launching.ATTR_ATTR_USE_ARGFILE" value="false"/>
     <booleanAttribute key="org.eclipse.jdt.launching.ATTR_SHOW_CODEDETAILS_IN_EXCEPTION_MESSAGES" value="true"/>
-    <stringAttribute key="org.eclipse.jdt.launching.JRE_CONTAINER" value="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
+    <stringAttribute key="org.eclipse.jdt.launching.JRE_CONTAINER" value="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-25"/>
     <stringAttribute key="org.eclipse.jdt.launching.MAIN_TYPE" value=""/>
     <stringAttribute key="org.eclipse.jdt.launching.PROGRAM_ARGUMENTS" value="-clearPersistedState -os ${target.os} -ws ${target.ws} -arch ${target.arch} -consoleLog -nl de_DE_SET -data @user.home/.toolbox"/>
     <stringAttribute key="org.eclipse.jdt.launching.PROJECT_ATTR" value="org.eclipse.set.swtbot"/>
@@ -96,13 +96,14 @@
         <setEntry value="com.google.guava.failureaccess@default:default"/>
         <setEntry value="com.google.guava@default:default"/>
         <setEntry value="com.ibm.icu@default:default"/>
-        <setEntry value="com.jcraft.jsch@default:default"/>
         <setEntry value="com.sun.jna.platform@default:default"/>
         <setEntry value="com.sun.jna@default:default"/>
         <setEntry value="com.sun.mail.javax.mail@default:default"/>
+        <setEntry value="jakarta.activation-api@default:default"/>
         <setEntry value="jakarta.annotation-api@default:default"/>
         <setEntry value="jakarta.inject.jakarta.inject-api@default:default"/>
         <setEntry value="jakarta.servlet-api@default:default"/>
+        <setEntry value="jakarta.xml.bind-api@default:default"/>
         <setEntry value="javax.activation@default:default"/>
         <setEntry value="javax.inject@default:default"/>
         <setEntry value="javax.measure.unit-api@default:default"/>
@@ -145,7 +146,8 @@
         <setEntry value="org.apache.batik.transcoder@default:default"/>
         <setEntry value="org.apache.batik.util@default:default"/>
         <setEntry value="org.apache.batik.xml@default:default"/>
-        <setEntry value="org.apache.commons.codec*1.14.0.v20221112-0806@default:default"/>
+        <setEntry value="org.apache.commons.codec@default:default"/>
+        <setEntry value="org.apache.commons.commons-codec@default:default"/>
         <setEntry value="org.apache.commons.commons-collections4@default:default"/>
         <setEntry value="org.apache.commons.commons-compress@default:default"/>
         <setEntry value="org.apache.commons.commons-csv@default:default"/>
@@ -161,6 +163,7 @@
         <setEntry value="org.apache.logging.log4j.api@default:default"/>
         <setEntry value="org.apache.pdfbox.fontbox@default:default"/>
         <setEntry value="org.apache.pdfbox@default:default"/>
+        <setEntry value="org.apache.santuario.xmlsec@default:default"/>
         <setEntry value="org.apache.tika.core@default:default"/>
         <setEntry value="org.apache.xalan@default:default"/>
         <setEntry value="org.apache.xerces@default:default"/>
@@ -243,7 +246,6 @@
         <setEntry value="org.eclipse.e4.ui.progress@default:default"/>
         <setEntry value="org.eclipse.e4.ui.services.nl_de@default:false"/>
         <setEntry value="org.eclipse.e4.ui.services@default:default"/>
-        <setEntry value="org.eclipse.e4.ui.swt.win32@default:false"/>
         <setEntry value="org.eclipse.e4.ui.widgets.nl_de@default:false"/>
         <setEntry value="org.eclipse.e4.ui.widgets@default:default"/>
         <setEntry value="org.eclipse.e4.ui.workbench.addons.swt.nl_de@default:false"/>
@@ -440,9 +442,10 @@
         <setEntry value="org.eclipse.osgi@1:true"/>
         <setEntry value="org.eclipse.pde.junit.runtime.nl_de@default:false"/>
         <setEntry value="org.eclipse.pde.junit.runtime@default:default"/>
-        <setEntry value="org.eclipse.set.browser.cef.win32@default:default"/>
         <setEntry value="org.eclipse.set.browser.lib@default:default"/>
         <setEntry value="org.eclipse.set.browser@default:default"/>
+        <setEntry value="org.eclipse.set.model.planpro.edit@default:default"/>
+        <setEntry value="org.eclipse.set.model.planpro@default:default"/>
         <setEntry value="org.eclipse.swt.nl_de@default:false"/>
         <setEntry value="org.eclipse.swt.svg@default:false"/>
         <setEntry value="org.eclipse.swt.win32.win32.x86_64@default:false"/>
@@ -505,13 +508,8 @@
         <setEntry value="org.osgi.service.cm@default:default"/>
         <setEntry value="org.osgi.service.component.annotations@default:default"/>
         <setEntry value="org.osgi.service.component@default:default"/>
-        <setEntry value="org.osgi.service.device@default:default"/>
         <setEntry value="org.osgi.service.event@default:default"/>
-        <setEntry value="org.osgi.service.metatype@default:default"/>
         <setEntry value="org.osgi.service.prefs@default:default"/>
-        <setEntry value="org.osgi.service.provisioning@default:default"/>
-        <setEntry value="org.osgi.service.upnp@default:default"/>
-        <setEntry value="org.osgi.service.useradmin@default:default"/>
         <setEntry value="org.osgi.service.wireadmin@default:default"/>
         <setEntry value="org.osgi.test.common@default:default"/>
         <setEntry value="org.osgi.test.junit5@default:default"/>
@@ -536,7 +534,6 @@
         <setEntry value="org.eclipse.set.feature.integration@default:default"/>
         <setEntry value="org.eclipse.set.feature.overviewplan.test@default:default"/>
         <setEntry value="org.eclipse.set.feature.overviewplan@default:default"/>
-        <setEntry value="org.eclipse.set.feature.plazmodel.test@default:false"/>
         <setEntry value="org.eclipse.set.feature.plazmodel@default:default"/>
         <setEntry value="org.eclipse.set.feature.projectdata@default:default"/>
         <setEntry value="org.eclipse.set.feature.siteplan.test@default:false"/>
@@ -554,9 +551,6 @@
         <setEntry value="org.eclipse.set.i18n.validationreport.nl_de@default:false"/>
         <setEntry value="org.eclipse.set.model.integrationview.edit@default:default"/>
         <setEntry value="org.eclipse.set.model.integrationview@default:default"/>
-        <setEntry value="org.eclipse.set.model.planpro.edit@default:default"/>
-        <setEntry value="org.eclipse.set.model.planpro.editor@default:default"/>
-        <setEntry value="org.eclipse.set.model.planpro@default:default"/>
         <setEntry value="org.eclipse.set.model.plazmodel.edit@default:default"/>
         <setEntry value="org.eclipse.set.model.plazmodel@default:default"/>
         <setEntry value="org.eclipse.set.model.simplemerge.edit@default:default"/>
@@ -577,7 +571,9 @@
         <setEntry value="org.eclipse.set.model.zipmanifest.edit@default:default"/>
         <setEntry value="org.eclipse.set.model.zipmanifest.editor@default:default"/>
         <setEntry value="org.eclipse.set.model.zipmanifest@default:default"/>
+        <setEntry value="org.eclipse.set.nattable.utils.test@default:false"/>
         <setEntry value="org.eclipse.set.nattable.utils@default:default"/>
+        <setEntry value="org.eclipse.set.osgi.test.utils@default:default"/>
         <setEntry value="org.eclipse.set.pdf.utils@default:default"/>
         <setEntry value="org.eclipse.set.ppmodel.extensions.container@default:default"/>
         <setEntry value="org.eclipse.set.ppmodel.extensions.test@default:false"/>

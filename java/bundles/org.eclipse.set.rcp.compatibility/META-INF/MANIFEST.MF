@@ -4,7 +4,7 @@ Bundle-Name: RCP Compatibility
 Bundle-SymbolicName: org.eclipse.set.rcp.compatibility;singleton:=true
 Bundle-Version: 2.8.0.qualifier
 Automatic-Module-Name: org.eclipse.set.rcp.compatibility
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Require-Bundle: org.eclipse.swt;visibility:=reexport,
  org.eclipse.jface;visibility:=reexport,
  org.eclipse.jface.databinding;visibility:=reexport

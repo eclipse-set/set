@@ -415,7 +415,7 @@
             <artifactId>target-platform-configuration</artifactId>
             <version>${tycho-version}</version>
             <configuration>
-              <executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.full-21</executionEnvironment>
+              <executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.full-25</executionEnvironment>
               <target>
                 <artifact>
                   <groupId>org.eclipse.set</groupId>

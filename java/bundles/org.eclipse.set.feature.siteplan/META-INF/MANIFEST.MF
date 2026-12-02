@@ -8,7 +8,7 @@ Export-Package: org.eclipse.set.feature.siteplan,
  org.eclipse.set.feature.siteplan.json,
  org.eclipse.set.feature.siteplan.transform
 Automatic-Module-Name: org.eclipse.set.feature.siteplans
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: jakarta.annotation,
  jakarta.inject,
  jakarta.servlet,

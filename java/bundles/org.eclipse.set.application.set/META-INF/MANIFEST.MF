@@ -4,6 +4,6 @@ Bundle-Name: SET Application
 Bundle-SymbolicName: org.eclipse.set.application.set;singleton:=true
 Bundle-Version: 2.8.0.qualifier
 Automatic-Module-Name: org.eclipse.set.application.set
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: Eclipse Signalling Engineering Toolbox
 Bundle-ActivationPolicy: lazy

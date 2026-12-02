@@ -4,7 +4,7 @@ Bundle-Name: Toolbox Integration
 Bundle-SymbolicName: org.eclipse.set.feature.integration;singleton:=true
 Bundle-Version: 2.8.0.qualifier
 Automatic-Module-Name: org.eclipse.set.feature.projectdata
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: Eclipse Signalling Engineering Toolbox
 Require-Bundle: com.google.guava,
  org.eclipse.xtext.xbase.lib,

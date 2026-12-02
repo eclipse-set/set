@@ -20,8 +20,8 @@ if [ ! -f "$ECLIPSE_EXEC" ]; then
   exit 1
 fi
 
-UPDATE_SITES="https://download.eclipse.org/eclipse/updates/4.38,
-  https://download.eclipse.org/releases/2025-12,
+UPDATE_SITES="https://download.eclipse.org/eclipse/updates/4.41,
+  https://download.eclipse.org/releases/2026-09,
   https://download.eclipse.org/ecoretools/updates/releases/3.5.2/2023-06/,
   https://checkstyle.org/eclipse-cs-update-site,
   http://download.eclipse.org/ecp/releases/releases_127"

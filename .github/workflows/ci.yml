@@ -128,7 +128,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Setup Java
-        uses: eclipse-set/build/.github/actions/setup-java@main
+        uses: truongquangsb/build/.github/actions/setup-java@main
 
       - name: Install Asciidoctor & Hugo
         uses: eclipse-set/build/.github/actions/setup-asciidoctor@main
@@ -163,7 +163,7 @@ jobs:
       - uses: actions/checkout@v7
       
       - name: Setup Java
-        uses: eclipse-set/build/.github/actions/setup-java@main
+        uses: truongquangsb/build/.github/actions/setup-java@main
       
       - name: Fetch pdf viewer
         uses: actions/download-artifact@v8
@@ -255,7 +255,7 @@ jobs:
       - uses: actions/checkout@v7
       
       - name: Setup Java
-        uses: eclipse-set/build/.github/actions/setup-java@main
+        uses: truongquangsb/build/.github/actions/setup-java@main
       
       - name: Fetch pdf viewer
         uses: actions/download-artifact@v8
@@ -335,7 +335,7 @@ jobs:
               - '**/monaco/vs/**'
 
       - name: Setup Java
-        uses: eclipse-set/build/.github/actions/setup-java@main
+        uses: truongquangsb/build/.github/actions/setup-java@main
       
       - name: Fetch pdf viewer
         uses: actions/download-artifact@v8
@@ -392,7 +392,7 @@ jobs:
       - uses: actions/checkout@v7
       
       - name: Setup Java
-        uses: eclipse-set/build/.github/actions/setup-java@main
+        uses: truongquangsb/build/.github/actions/setup-java@main
         
       - name: Fetch SET
         uses: actions/download-artifact@v8
