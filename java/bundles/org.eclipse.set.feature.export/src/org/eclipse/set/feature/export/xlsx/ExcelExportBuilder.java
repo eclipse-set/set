@@ -32,9 +32,11 @@ import org.apache.commons.io.FileUtils;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.model.StylesTable;
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -225,6 +227,7 @@ public class ExcelExportBuilder implements TableExport {
 			// ...und im Zielverzeichnis schreiben
 			try (final FileOutputStream fileOut = new FileOutputStream(
 					outputPath.toString())) {
+
 				workbook.write(fileOut);
 			}
 		} catch (final IOException e) {
@@ -234,17 +237,22 @@ public class ExcelExportBuilder implements TableExport {
 
 	private static List<XSSFCellStyle> getDefaultCellStyles(
 			final XSSFWorkbook workbook, final XSSFSheet sheet) {
+
 		final int headerLastRowIndex = getHeaderLastRowIndex(sheet);
 		final XSSFRow dataRow = sheet.getRow(headerLastRowIndex + 1);
 		final List<XSSFCellStyle> result = new LinkedList<>();
 		for (int i = 0; i <= getHeaderLastColumnIndex(sheet); i++) {
 			if (dataRow.getCell(i) == null) {
 				final XSSFCell cell = dataRow.createCell(i);
-				cell.getCellStyle().setFont(getDefaultFont(workbook));
-				cell.getCellStyle().setBorderBottom(BorderStyle.NONE);
-				cell.getCellStyle().setBorderTop(BorderStyle.NONE);
-				cell.getCellStyle().setBorderRight(BorderStyle.NONE);
-				cell.getCellStyle().setBorderLeft(BorderStyle.NONE);
+				final XSSFCellStyle cellStyle = workbook.createCellStyle();
+				cellStyle.setFont(getDefaultFont(workbook));
+				cellStyle.setBorderBottom(BorderStyle.NONE);
+				cellStyle.setBorderTop(BorderStyle.NONE);
+				cellStyle.setBorderRight(BorderStyle.NONE);
+				cellStyle.setBorderLeft(BorderStyle.NONE);
+				cellStyle.setVerticalAlignment(VerticalAlignment.TOP);
+				cellStyle.setAlignment(HorizontalAlignment.CENTER);
+				cell.setCellStyle(cellStyle);
 			}
 			result.add(dataRow.getCell(i).getCellStyle());
 
@@ -296,6 +304,7 @@ public class ExcelExportBuilder implements TableExport {
 				final XSSFRichTextString richTextCell = createRichTextCell(
 						tableCell.getContent());
 				final XSSFCell cell = sheetRow.getCell(i + 1);
+
 				if (tableCell.getContent() instanceof CompareTableCellContent) {
 					setCompareTableCellStyle(workbook, columnCount, row, i,
 							cell);
