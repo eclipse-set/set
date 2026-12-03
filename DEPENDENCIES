@@ -555,7 +555,7 @@ npm/npmjs/-/resolve/1.22.11, MIT AND ISC, approved, #29249
 npm/npmjs/-/resolve/1.22.4, MIT AND ISC, approved, #15318
 npm/npmjs/-/robust-predicates/2.0.4, Unlicense, approved, #30299
 npm/npmjs/-/robust-predicates/3.0.3, Unlicense, approved, #3305
-npm/npmjs/-/rolldown/1.2.11, MIT, approved, #30405
+npm/npmjs/-/rolldown/1.2.19, MIT, approved, #30405
 npm/npmjs/-/router/2.2.0, MIT, approved, clearlydefined
 npm/npmjs/-/run-applescript/7.1.0, MIT, approved, clearlydefined
 npm/npmjs/-/safe-buffer/5.2.1, MIT, approved, clearlydefined
@@ -632,7 +632,7 @@ npm/npmjs/-/uri-js/4.4.1, BSD-2-Clause, approved, #1086
 npm/npmjs/-/util-deprecate/1.0.2, MIT, approved, #5885
 npm/npmjs/-/utila/0.4.0, MIT, approved, clearlydefined
 npm/npmjs/-/vary/1.1.2, MIT, approved, clearlydefined
-npm/npmjs/-/vite/8.3.3, Apache-2.0 AND BSD-2-Clause AND CC0-1.0 AND ISC AND MIT, approved, #31750
+npm/npmjs/-/vite/8.3.8, Apache-2.0 AND BSD-2-Clause AND CC0-1.0 AND ISC AND MIT, approved, #31750
 npm/npmjs/-/vscode-jsonrpc/10.0.0, MIT AND LGPL-2.1-or-later, approved, #32673
 npm/npmjs/-/vscode-languageserver-protocol/3.18.5, MIT, approved, #28620
 npm/npmjs/-/vscode-languageserver-textdocument/1.0.16, MIT, approved, #2677
@@ -676,6 +676,9 @@ npm/npmjs/@babel/types/8.0.6, MIT, approved, #28306
 npm/npmjs/@cacheable/memory/2.2.0, MIT, approved, clearlydefined
 npm/npmjs/@cacheable/utils/2.5.0, MIT, approved, clearlydefined
 npm/npmjs/@discoveryjs/json-ext/1.1.0, MIT, approved, clearlydefined
+npm/npmjs/@emnapi/core/2.0.0-beta.2, MIT, approved, #33671
+npm/npmjs/@emnapi/runtime/2.0.0-beta.2, MIT, approved, #33669
+npm/npmjs/@emnapi/wasi-threads/2.2.0, MIT, approved, #33670
 npm/npmjs/@eslint-community/eslint-utils/4.9.1, MIT, approved, clearlydefined
 npm/npmjs/@eslint-community/regexpp/4.12.2, MIT, approved, #33544
 npm/npmjs/@eslint/config-array/0.23.5, Apache-2.0 AND MIT, approved, #28121
@@ -743,8 +746,9 @@ npm/npmjs/@napi-rs/canvas-linux-x64-musl/1.0.10, MIT, approved, #31659
 npm/npmjs/@napi-rs/canvas-win32-arm64-msvc/1.0.10, MIT, approved, #31652
 npm/npmjs/@napi-rs/canvas-win32-x64-msvc/1.0.10, MIT, approved, #31656
 npm/npmjs/@napi-rs/canvas/1.0.10, MIT AND CC-BY-3.0, approved, #31654
+npm/npmjs/@napi-rs/wasm-runtime/1.2.6, MIT AND (BSD-3-Clause AND MIT), approved, #30328
 npm/npmjs/@noble/hashes/1.4.0, MIT, approved, #21602
-npm/npmjs/@oxc-project/types/0.151.0, MIT, approved, #31762
+npm/npmjs/@oxc-project/types/0.156.0, MIT, approved, #33672
 npm/npmjs/@peculiar/asn1-cms/2.6.1, MIT, approved, #26312
 npm/npmjs/@peculiar/asn1-csr/2.6.1, MIT, approved, #26350
 npm/npmjs/@peculiar/asn1-ecc/2.6.1, MIT, approved, #26287
@@ -758,21 +762,22 @@ npm/npmjs/@peculiar/asn1-x509/2.6.1, MIT, approved, #26325
 npm/npmjs/@peculiar/x509/1.14.3, MIT, approved, clearlydefined
 npm/npmjs/@petamoriken/float16/3.9.3, MIT AND (Apache-2.0 AND MIT), approved, #17590
 npm/npmjs/@playwright/test/1.63.0, Apache-2.0, approved, #30861
-npm/npmjs/@rolldown/binding-android-arm-eabi/1.2.11, MIT, approved, #30516
-npm/npmjs/@rolldown/binding-android-arm64/1.2.11, MIT, approved, #30518
-npm/npmjs/@rolldown/binding-darwin-arm64/1.2.11, MIT, approved, #30396
-npm/npmjs/@rolldown/binding-darwin-x64/1.2.11, MIT, approved, #30402
-npm/npmjs/@rolldown/binding-freebsd-x64/1.2.11, MIT, approved, #30397
-npm/npmjs/@rolldown/binding-linux-arm-gnueabihf/1.2.11, MIT, approved, #30385
-npm/npmjs/@rolldown/binding-linux-arm64-gnu/1.2.11, MIT, approved, #30394
-npm/npmjs/@rolldown/binding-linux-arm64-musl/1.2.11, MIT, approved, #30382
-npm/npmjs/@rolldown/binding-linux-ppc64-gnu/1.2.11, MIT, approved, #30398
-npm/npmjs/@rolldown/binding-linux-s390x-gnu/1.2.11, MIT, approved, #30400
-npm/npmjs/@rolldown/binding-linux-x64-gnu/1.2.11, MIT, approved, #30384
-npm/npmjs/@rolldown/binding-linux-x64-musl/1.2.11, MIT, approved, #30387
-npm/npmjs/@rolldown/binding-openharmony-arm64/1.2.11, MIT, approved, #30392
-npm/npmjs/@rolldown/binding-win32-arm64-msvc/1.2.11, MIT, approved, #30404
-npm/npmjs/@rolldown/binding-win32-x64-msvc/1.2.11, MIT AND (EPL-1.0 AND MIT), approved, #30401
+npm/npmjs/@rolldown/binding-android-arm-eabi/1.2.19, MIT, approved, #30516
+npm/npmjs/@rolldown/binding-android-arm64/1.2.19, MIT, approved, #30518
+npm/npmjs/@rolldown/binding-darwin-arm64/1.2.19, MIT, approved, #30396
+npm/npmjs/@rolldown/binding-darwin-x64/1.2.19, MIT, approved, #30402
+npm/npmjs/@rolldown/binding-freebsd-x64/1.2.19, MIT, approved, #30397
+npm/npmjs/@rolldown/binding-linux-arm-gnueabihf/1.2.19, MIT, approved, #30385
+npm/npmjs/@rolldown/binding-linux-arm64-gnu/1.2.19, MIT, approved, #30394
+npm/npmjs/@rolldown/binding-linux-arm64-musl/1.2.19, MIT, approved, #30382
+npm/npmjs/@rolldown/binding-linux-ppc64-gnu/1.2.19, MIT, approved, #30398
+npm/npmjs/@rolldown/binding-linux-s390x-gnu/1.2.19, MIT, approved, #30400
+npm/npmjs/@rolldown/binding-linux-x64-gnu/1.2.19, MIT, approved, #30384
+npm/npmjs/@rolldown/binding-linux-x64-musl/1.2.19, MIT, approved, #30387
+npm/npmjs/@rolldown/binding-openharmony-arm64/1.2.19, MIT, approved, #30392
+npm/npmjs/@rolldown/binding-wasm32-wasi/1.2.19, MIT, approved, #33673
+npm/npmjs/@rolldown/binding-win32-arm64-msvc/1.2.19, MIT, approved, #30404
+npm/npmjs/@rolldown/binding-win32-x64-msvc/1.2.19, MIT AND (EPL-1.0 AND MIT), approved, #30401
 npm/npmjs/@rolldown/pluginutils/1.0.1, MIT, approved, #25896
 npm/npmjs/@stylistic/eslint-plugin/5.10.0, MIT, approved, #26659
 npm/npmjs/@turf/bbox/7.4.0, MIT, approved, #30293
@@ -794,6 +799,7 @@ npm/npmjs/@turf/meta/7.4.0, MIT, approved, #30300
 npm/npmjs/@turf/nearest-point-on-line/7.4.0, MIT, approved, #30305
 npm/npmjs/@turf/polygon-to-line/7.4.0, MIT, approved, #30292
 npm/npmjs/@turf/truncate/7.4.0, MIT, approved, #30302
+npm/npmjs/@tybys/wasm-util/0.10.4, MIT, approved, #28133
 npm/npmjs/@types/body-parser/1.19.2, MIT, approved, #10831
 npm/npmjs/@types/bonjour/3.5.13, MIT, approved, clearlydefined
 npm/npmjs/@types/connect-history-api-fallback/1.5.4, MIT, approved, #8395
