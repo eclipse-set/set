@@ -10,12 +10,16 @@
  */
 package org.eclipse.set.feature.table.pt1.ssza;
 
+import static org.eclipse.nebula.widgets.nattable.sort.SortDirectionEnum.ASC;
 import static org.eclipse.set.feature.table.pt1.ssza.SszaColumns.*;
+import static org.eclipse.set.utils.table.sorting.ComparatorBuilder.CellComparatorType.LEXICOGRAPHICAL;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.eclipse.set.basis.constants.TableType;
 import org.eclipse.set.core.services.enumtranslation.EnumTranslationService;
 import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.feature.table.PlanPro2TableTransformationService;
@@ -23,12 +27,15 @@ import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableModelTransformator
 import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableTransformationService;
 import org.eclipse.set.feature.table.pt1.messages.Messages;
 import org.eclipse.set.model.planpro.Basisobjekte.Strecke_Km_TypeClass;
+import org.eclipse.set.model.planpro.Signale.Signal;
 import org.eclipse.set.model.planpro.Verweise.ID_Strecke_TypeClass;
 import org.eclipse.set.model.tablemodel.ColumnDescriptor;
+import org.eclipse.set.model.tablemodel.RowGroup;
 import org.eclipse.set.model.tablemodel.RowMergeMode;
 import org.eclipse.set.ppmodel.extensions.utils.TableNameInfo;
 import org.eclipse.set.utils.table.ColumnDescriptorModelBuilder;
 import org.eclipse.set.utils.table.TableInfo.Pt1TableCategory;
+import org.eclipse.set.utils.table.sorting.TableRowGroupComparator;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.event.EventAdmin;
@@ -98,6 +105,23 @@ public final class SszaTransformationService
 				.forEach(
 						col -> col.setMergeCommonValues(RowMergeMode.DISABLED));
 		return cd;
+	}
+
+	@Override
+	public Comparator<RowGroup> getRowGroupComparator(
+			final TableType tableType) {
+		return TableRowGroupComparator.builder(tableType)
+				// It can be directly compare by Column E/F but for consistent
+				// with another table the CompareRouteAndKm will be used.
+				.sortByRouteAndKm(obj -> {
+					if (obj instanceof final Signal signal) {
+						return signal;
+					}
+					return null;
+				})
+				.sort(Bezugspunkt_Bezeichnung, LEXICOGRAPHICAL, ASC)
+				.sort(Datenpunkt_Typ, LEXICOGRAPHICAL, ASC)
+				.build();
 	}
 
 	@Override
