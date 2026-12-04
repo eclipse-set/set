@@ -175,10 +175,8 @@ class PunktObjektTopKanteExtensions extends BasisObjektExtensions {
 		Punkt_Objekt_TOP_Kante_AttributeGroup singlePoint) {
 		val wirkrichtung = singlePoint?.wirkrichtung?.wert
 
-		if (wirkrichtung !== null &&
-			(wirkrichtung === ENUM_WIRKRICHTUNG_GEGEN ||
-				wirkrichtung === ENUM_WIRKRICHTUNG_IN)) {
-			return wirkrichtung === ENUM_WIRKRICHTUNG_IN
+		if (wirkrichtung !== null) {
+			return wirkrichtung !== ENUM_WIRKRICHTUNG_GEGEN
 		}
 
 		val seitlicheLage = singlePoint?.seitlicheLage?.wert

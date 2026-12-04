@@ -468,6 +468,31 @@ class SignalExtensions extends PunktObjektExtensions {
 		if (area.contains(signal, tolerantDistance)) {
 			return true
 		}
+
+		// When the distant signal board is outside the interlocking area, while the announced signal is inside the interlocking area.
+		if (signal.hasSignalbegriffID(Ne2)) {
+			val signalBoardDirection = signal.singlePoint.
+				isWirkrichtungTopDirection
+			// The announced signal should lie in 1000m in direction from signal board
+			return !findRelevantPOInRadius(
+				signal,
+				[ s |
+					s.singlePoint.isWirkrichtungTopDirection ===
+						signalBoardDirection &&
+						!Set.of(ENUMSignalArt.ENUM_SIGNAL_ART_ANDERE,
+							ENUMSignalArt.ENUM_SIGNAL_ART_SPERRSIGNAL,
+							ENUMSignalArt.ENUM_SIGNAL_ART_ZUGDECKUNGSSIGNAL).
+							contains(
+								s.signalReal?.signalRealAktivSchirm?.signalArt?.
+									wert
+							)
+				],
+				[it.signal],
+				1000,
+				Optional.of(signalBoardDirection)
+			).nullOrEmpty
+		}
+
 		// When vorsignal of signalbalken in area
 		val vorsignalbalkenTypes = Set.of(Ne31str, Ne32str, Ne33str, Ne34str,
 			Ne35str)
