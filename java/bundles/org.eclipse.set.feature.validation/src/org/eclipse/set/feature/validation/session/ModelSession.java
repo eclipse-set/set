@@ -261,16 +261,19 @@ public class ModelSession implements IModelSession {
 
 	private void subcribeToolboxEvent() {
 		selectedOperationalAreaChangedEventHandler = new DefaultToolboxEventHandler<>() {
-
 			@Override
 			public void accept(final SelectedOperationalAreaChangedEvent t) {
 				final Set<OperationalAreaObject> changeAreas = t
 						.getOperationalAreas();
 				tableType = t.getTableType();
 				if (changeAreas.isEmpty()) {
-					selectedOperationalAreas.put(t.getOperationalAreaType(),
-							t.isPlanningAreaIgnored() ? null
-									: Collections.emptySet());
+					if (t.isPlanningAreaIgnored()) {
+						selectedOperationalAreas
+								.remove(t.getOperationalAreaType());
+					} else {
+						selectedOperationalAreas.put(t.getOperationalAreaType(),
+								Collections.emptySet());
+					}
 					return;
 				}
 
