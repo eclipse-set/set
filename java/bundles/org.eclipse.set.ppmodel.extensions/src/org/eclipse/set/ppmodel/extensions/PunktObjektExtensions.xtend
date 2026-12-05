@@ -353,17 +353,17 @@ class PunktObjektExtensions extends BasisObjektExtensions {
 		(T)=>Boolean predicate,
 		(MultiContainer_AttributeGroup)=>Iterable<T> getPoFromContainer,
 		double radius, Optional<Boolean> inTopDirection) {
-		val relevantPO = getPoFromContainer.apply(po.container).filter [
-			predicate.apply(it)
-		]
-		val poInRadius = Services.topGraphService.findClosestPoints(
-			new TopPoint(po), relevantPO.map[new TopPoint(it)].toSet, radius,
+		val points = getPoFromContainer.apply(po.container)
+		val pointsInRadius = Services.topGraphService.findClosestPoints(
+			new TopPoint(po), points.map[new TopPoint(it)].toSet, radius,
 			inTopDirection)
-		return relevantPO.filter [ s |
-			poInRadius.exists [ p |
-				s.singlePoint.abstand.wert === p.distance &&
-					s.singlePoint.topKante === p.edge
-			]
-		].toSet
+		val relevantPO = points.filter [ s |
+			pointsInRadius.exists [ p |
+				s.singlePoints.exists [
+					abstand.wert === p.distance && topKante === p.edge
+				]
+			] && predicate.apply(s)
+		]
+		return relevantPO.toSet
 	}
 }
