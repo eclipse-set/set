@@ -36,7 +36,7 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.emfcloud.emfjson-jackson,
  slf4j.api,
  org.locationtech.jts.jts-core
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Service-Component: OSGI-INF/org.eclipse.set.application.actionservice.ActionServiceImpl.xml,
  OSGI-INF/org.eclipse.set.application.attachments.AttachmentContentServiceContextFunction.xml,
  OSGI-INF/org.eclipse.set.application.cacheservice.CacheServiceImpl.xml,

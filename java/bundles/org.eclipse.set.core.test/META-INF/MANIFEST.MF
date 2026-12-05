@@ -5,7 +5,7 @@ Bundle-SymbolicName: org.eclipse.set.core.test
 Bundle-Version: 2.8.0.qualifier
 Fragment-Host: org.eclipse.set.core;bundle-version="0.1.0"
 Automatic-Module-Name: org.eclipse.set.core.test
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: Eclipse Signalling Engineering Toolbox
 Import-Package: org.eclipse.set.core.services.version,
  org.eclipse.set.feature.validation.session,

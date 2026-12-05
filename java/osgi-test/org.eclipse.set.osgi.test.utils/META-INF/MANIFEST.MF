@@ -34,5 +34,5 @@ Automatic-Module-Name: org.eclipse.set.osgi.test.utils
 Bundle-ClassPath: res/testfile/,
  .,
  res/
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Export-Package: org.eclipse.set.osgi.test.utils

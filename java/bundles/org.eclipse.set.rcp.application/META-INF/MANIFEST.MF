@@ -8,7 +8,7 @@ Require-Bundle: org.eclipse.e4.core.di;bundle-version="1.7.0",
  org.eclipse.e4.ui.di;bundle-version="1.2.200",
  org.eclipse.e4.ui.model.workbench;bundle-version="2.1.0",
  org.eclipse.e4.ui.workbench;bundle-version="1.6.0"
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: jakarta.inject,
  org.eclipse.set.core.services.dialog,
  org.eclipse.swt.widgets,

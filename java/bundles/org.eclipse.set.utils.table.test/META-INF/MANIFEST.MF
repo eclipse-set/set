@@ -9,4 +9,4 @@ Import-Package: org.junit.jupiter.api;version="5.12.2"
 Require-Bundle: org.eclipse.swt,
  org.eclipse.jface
 Automatic-Module-Name: org.eclipse.set.utils.table.test
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25

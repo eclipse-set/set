@@ -164,8 +164,8 @@
 							<showWarnings>true</showWarnings>
 							<showDeprecation>true</showDeprecation>
 							<useProjectSettings>true</useProjectSettings>
-							<compilerVersion>21</compilerVersion>
-							<release>21</release>
+							<compilerVersion>25</compilerVersion>
+							<release>25</release>
 							<log>plain</log>
 						</configuration>
 					</plugin>
@@ -306,7 +306,7 @@
 						<artifactId>target-platform-configuration</artifactId>
 						<version>${tycho-version}</version>
 						<configuration>
-							<executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.full-21</executionEnvironment>
+							<executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.full-25</executionEnvironment>
 							<target>
 								<artifact>
 									<groupId>org.eclipse.set</groupId>
