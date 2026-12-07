@@ -411,7 +411,7 @@ class SignalExtensions extends PunktObjektExtensions {
 		].toList.unique
 	}
 
-	// Tolerant distance in meter
+// Tolerant distance in meter
 	static final double tolerantDistance = 1
 
 	def static boolean isSsksSignalBelongToArea(Signal signal,
@@ -434,7 +434,9 @@ class SignalExtensions extends PunktObjektExtensions {
 				IDFstrFahrweg.value
 			].filterNull.filter[IDStart?.value === signal]
 			return fstrFahrwegs.map[IDZiel?.value].filterNull.filter(Signal).
-				exists[controlArea.contains(it)]
+				exists [
+					controlArea.contains(it)
+				]
 
 		}
 
@@ -448,7 +450,9 @@ class SignalExtensions extends PunktObjektExtensions {
 				IDFstrFahrweg.value
 			].filterNull.filter[IDZiel?.value === signal]
 			return fstrFahrwegs.map[IDStart?.value].filterNull.filter(Signal).
-				exists[controlArea.contains(it)]
+				exists [
+					controlArea.contains(it)
+				]
 		}
 
 		if ((signal.signalReal !== null &&
@@ -468,10 +472,16 @@ class SignalExtensions extends PunktObjektExtensions {
 		if (area.contains(signal, tolerantDistance)) {
 			return true
 		}
+
+		val signalBegriffes = signal.signalbegriffe
+		// when a distant signal board located outside the interlocking area announces a signal that belongs to the interlocking area.
+		if (signalBegriffes.exists[hasSignalbegriffID(Ne2)]) {
+			return isVorsignalBoardBelongToArea(signal, area)
+		}
 		// When vorsignal of signalbalken in area
 		val vorsignalbalkenTypes = Set.of(Ne31str, Ne32str, Ne33str, Ne34str,
 			Ne35str)
-		if (!signal.signalbegriffe.exists [
+		if (!signalBegriffes.exists [
 			vorsignalbalkenTypes.exists[type|hasSignalbegriffID(it, type)]
 		]) {
 			return false
@@ -505,12 +515,42 @@ class SignalExtensions extends PunktObjektExtensions {
 				balkenSignal)
 		}
 		return vorsignal.hasSignalbegriffID(Ne2) && controlAreas.exists [
-			contains(vorsignal)
+			contains(vorsignal) || vorsignal.isVorsignalBoardBelongToArea(it)
 		] && //
 		// Only do check direction, when necessary
 		!isInWirkrichtungOfSignal(Services.topGraphService, vorsignal,
 			balkenSignal)
 
+	}
+
+	private static def boolean isVorsignalBoardBelongToArea(Signal signal,
+		Stell_Bereich area) {
+		if (!signal.hasSignalbegriffID(Ne2)) {
+			return area.contains(signal)
+		}
+
+		val signalBoardDirection = signal.singlePoint.isWirkrichtungTopDirection
+		val relevantAnnouncesSignalType = #[
+			ENUMSignalArt.ENUM_SIGNAL_ART_HAUPTSIGNAL,
+			ENUMSignalArt.ENUM_SIGNAL_ART_HAUPTSPERRSIGNAL,
+			ENUMSignalArt.ENUM_SIGNAL_ART_MEHRABSCHNITTSSIGNAL,
+			ENUMSignalArt.ENUM_SIGNAL_ART_MEHRABSCHNITTSSPERRSIGNAL].toSet
+		return !findRelevantPOInRadius(
+			signal,
+			[ s |
+				s.singlePoints.exists [
+					isWirkrichtungTopDirection === signalBoardDirection
+				]
+			],
+			[
+				it.signal.filter [
+					relevantAnnouncesSignalType.contains(
+						signalReal?.signalRealAktivSchirm?.signalArt?.wert)
+				]
+			],
+			1300,
+			Optional.of(signalBoardDirection)
+		).nullOrEmpty
 	}
 
 	def static List<FMA_Komponente> getFmaKomponenten(Signal signal) {
