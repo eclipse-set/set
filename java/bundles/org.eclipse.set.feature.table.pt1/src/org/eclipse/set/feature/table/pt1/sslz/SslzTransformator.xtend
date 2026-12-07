@@ -569,9 +569,8 @@ class SslzTransformator extends AbstractPlanPro2TableModelTransformator {
 
 								'''«FOR bae : bedAnzeigeElemente»«bae.comment[translate]»«bae» «ENDFOR»'''.
 									toString.trim
-							]), new Case<Fstr_Zug_Rangier>([
-								!IDFstrAusschlussBesonders.empty
-							], [
+							]), new Case<Fstr_Zug_Rangier>(
+								[!IDFstrAusschlussBesonders.empty], [
 								val fstrAusschlussBesonders = IDFstrAusschlussBesonders.
 									map [
 										value?.getZugFstrBezeichnung([ art |
@@ -579,7 +578,8 @@ class SslzTransformator extends AbstractPlanPro2TableModelTransformator {
 										])
 									]
 
-								'''«FOR s : fstrAusschlussBesonders»«s» «ENDFOR»'''.
+								'''«IF !fstrAusschlussBesonders.nullOrEmpty»Besonderer Ausschluss: «ENDIF»«
+								»«FOR s : fstrAusschlussBesonders»«s» «ENDFOR»'''.
 									toString.trim
 							]))
 						val content = switchCase?.filling?.apply(fstr)
