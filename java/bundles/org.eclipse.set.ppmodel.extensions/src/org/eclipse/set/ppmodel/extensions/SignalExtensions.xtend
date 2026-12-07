@@ -476,7 +476,7 @@ class SignalExtensions extends PunktObjektExtensions {
 		val signalBegriffes = signal.signalbegriffe
 		// when a distant signal board located outside the interlocking area announces a signal that belongs to the interlocking area.
 		if (signalBegriffes.exists[hasSignalbegriffID(Ne2)]) {
-			return isVorsignalBoardBelongToArea(signal, area)
+			return org.eclipse.set.ppmodel.extensions.SignalExtensions.isAnnouncedSignalPartOfArea(signal, area)
 		}
 		// When vorsignal of signalbalken in area
 		val vorsignalbalkenTypes = Set.of(Ne31str, Ne32str, Ne33str, Ne34str,
@@ -515,7 +515,7 @@ class SignalExtensions extends PunktObjektExtensions {
 				balkenSignal)
 		}
 		return vorsignal.hasSignalbegriffID(Ne2) && controlAreas.exists [
-			contains(vorsignal) || vorsignal.isVorsignalBoardBelongToArea(it)
+			contains(vorsignal) || vorsignal.isAnnouncedSignalPartOfArea(it)
 		] && //
 		// Only do check direction, when necessary
 		!isInWirkrichtungOfSignal(Services.topGraphService, vorsignal,
@@ -523,7 +523,7 @@ class SignalExtensions extends PunktObjektExtensions {
 
 	}
 
-	private static def boolean isVorsignalBoardBelongToArea(Signal signal,
+	private static def boolean isAnnouncedSignalPartOfArea(Signal signal,
 		Stell_Bereich area) {
 		if (!signal.hasSignalbegriffID(Ne2)) {
 			return area.contains(signal)
