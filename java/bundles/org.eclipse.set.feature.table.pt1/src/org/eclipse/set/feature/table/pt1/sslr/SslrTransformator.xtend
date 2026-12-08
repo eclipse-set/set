@@ -281,15 +281,6 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 				bedienAnzeigeElement
 			]?.filterNull ?: Collections.emptyList
 
-		val besondersRangierFstrs = fstrZugRangier.IDFstrAusschlussBesonders?.
-			filter [
-				value.isR
-			]?.filterNull ?: Collections.emptyList
-
-		val zugFstrs = fstrZugRangier.IDFstrAusschlussBesonders?.filter [
-			fstrZugRangier?.fstrRangier.fstrRangierArt.wert?.literal?.
-				substring(0, 1) == "Z"
-		]?.filterNull ?: Collections.emptyList
 		fillSwitch(
 			cols.getColumn(Bemerkung),
 			fstrZugRangier,
@@ -302,27 +293,6 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 				[
 					'''«FOR bae : bedAnzeigeElemente.map[comment[translate]].filterNull SEPARATOR ", "»«bae»«ENDFOR»'''.
 						toString.trim
-				]
-			),
-			new Case<Fstr_Zug_Rangier>(
-				[
-					!besondersRangierFstrs.empty
-				],
-				[
-					val fstrAusschlussBesonders = IDFstrAusschlussBesonders.map [
-						value?.getRangierFstrBezeichnung([art|isR(art)])
-					]
-
-					'''Besonderer Ausschluss: «FOR fwsz : fstrAusschlussBesonders.filterNull SEPARATOR ", "»«fwsz»«ENDFOR»'''.
-						toString.trim
-				]
-			),
-			new Case<Fstr_Zug_Rangier>(
-				[
-					!zugFstrs.empty
-				],
-				[ zugRangier |
-					'''Besonderer Ausschluss: «FOR fstr : zugFstrs SEPARATOR ", "»«fstr?.value?.fstrZugRangierBezeichnung»«ENDFOR»'''
 				]
 			),
 			new Case<Fstr_Zug_Rangier>(
