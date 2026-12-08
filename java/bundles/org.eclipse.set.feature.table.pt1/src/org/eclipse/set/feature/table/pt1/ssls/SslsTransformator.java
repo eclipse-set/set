@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.eclipse.set.core.services.enumtranslation.EnumTranslationService;
+import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableModelTransformator;
 import org.eclipse.set.model.planpro.Signale.Signal;
 import org.eclipse.set.model.tablemodel.ColumnDescriptor;
@@ -35,6 +36,7 @@ import com.google.common.collect.Streams;
 public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 
 	private List<SignalingSection> signalingSections;
+	private final TopologicalGraphService topgraphService;
 
 	/**
 	 * @param cols
@@ -43,11 +45,15 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 	 *            the {@link EnumTranslationService}
 	 * @param eventAdmin
 	 *            the {@link EventAdmin}
+	 * @param topgraphService
+	 *            the {@link TopologicalGraphService}
 	 */
 	public SslsTransformator(final Set<ColumnDescriptor> cols,
 			final EnumTranslationService enumTranslationService,
-			final EventAdmin eventAdmin) {
+			final EventAdmin eventAdmin,
+			final TopologicalGraphService topgraphService) {
 		super(cols, enumTranslationService, eventAdmin);
+		this.topgraphService = topgraphService;
 	}
 
 	@Override
@@ -84,7 +90,8 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 			return;
 		}
 
-		final SignalingSection newSection = new SignalingSection(startSignal);
+		final SignalingSection newSection = new SignalingSection(startSignal,
+				topgraphService);
 		// Remove the already determined sections that have an overlap with the
 		// new section
 		final List<SignalingSection> overlappingSections = signalingSections
@@ -117,7 +124,12 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 		abschnitte.sort(new SignalingRouteSectionComparator());
 		abschnitte.forEach(abschintt -> {
 			final TableRow row = rg.newTableRow();
-			fill(row, getColumn(cols, SslsColumns.Signal_Abschnitt), abschintt,
+
+			// Signal Abschnitt
+			fill(//
+					row, //
+					getColumn(cols, SslsColumns.Signal_Abschnitt), //
+					abschintt, //
 					SignalingRouteSection::toString);
 		});
 	}

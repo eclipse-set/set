@@ -16,14 +16,21 @@ import static org.eclipse.set.ppmodel.extensions.BasisAttributExtensions.getCont
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.eclipse.set.basis.Pair;
+import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.model.planpro.Fahrstrasse.Fstr_Zug_Rangier;
 import org.eclipse.set.model.planpro.Signale.ENUMFiktivesSignalFunktion;
+import org.eclipse.set.model.planpro.Signale.ENUMSignalArt;
 import org.eclipse.set.model.planpro.Signale.Signal;
+import org.eclipse.set.ppmodel.extensions.EObjectExtensions;
 import org.eclipse.set.ppmodel.extensions.FstrZugRangierExtensions;
+import org.eclipse.set.ppmodel.extensions.PunktObjektExtensions;
+import org.eclipse.set.ppmodel.extensions.PunktObjektTopKanteExtensions;
+import org.eclipse.set.ppmodel.extensions.SignalExtensions;
 
 import com.google.common.collect.Streams;
 
@@ -38,6 +45,9 @@ public class SignalingSection {
 	private final Set<SignalingRouteSection> signalingRouteSections;
 	private final List<Fstr_Zug_Rangier> allTrainRoute;
 	private final int MAXIMAL_ROUTE_SECTION = 4;
+	private final TopologicalGraphService topGraphService;
+
+	private Set<Signal> vorSignalOfSection;
 
 	private static final List<ENUMFiktivesSignalFunktion> SPECIAL_HANLDE_FIKTIVE_SIGNAL = List
 			.of(ENUM_FIKTIVES_SIGNAL_FUNKTION_ZUG_START_AWANST,
@@ -48,15 +58,20 @@ public class SignalingSection {
 	/**
 	 * @param startSignal
 	 *            the start {@link Signal}
+	 * @param topGraphService
+	 *            the {@link TopologicalGraphService}
 	 */
-	public SignalingSection(final Signal startSignal) {
+	public SignalingSection(final Signal startSignal,
+			final TopologicalGraphService topGraphService) {
 		this.startSignal = startSignal;
 		allTrainRoute = Streams
 				.stream(getContainer(startSignal).getFstrZugRangier())
 				.filter(FstrZugRangierExtensions::isZ)
 				.toList();
 		signalingRouteSections = new HashSet<>();
+		this.topGraphService = topGraphService;
 		determineFstrAbschnitte();
+		determinVorSignal();
 	}
 
 	private void determineFstrAbschnitte() {
@@ -168,5 +183,39 @@ public class SignalingSection {
 						.stream()
 						.map(Pair::getFirst))
 				.collect(Collectors.toSet());
+	}
+
+	@SuppressWarnings("boxing")
+	private void determinVorSignal() {
+		vorSignalOfSection = PunktObjektExtensions.findRelevantPOInRadius( //
+				startSignal,
+				s -> SignalExtensions.isInWirkrichtungOfSignal(topGraphService,
+						startSignal, s),
+				container -> Streams.stream(container.getSignal())
+						.filter(s -> EObjectExtensions
+								.getNullableObject(s, e -> {
+									final ENUMSignalArt signalArt = e
+											.getSignalReal()
+											.getSignalRealAktivSchirm()
+											.getSignalArt()
+											.getWert();
+									return Boolean.valueOf(
+											signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNAL
+													|| signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNALWIEDERHOLER);
+								})
+								.orElse(Boolean.FALSE)
+								.booleanValue())
+						.toList(),
+				1010,
+				Optional.ofNullable(PunktObjektTopKanteExtensions
+						.isWirkrichtungTopDirection(PunktObjektExtensions
+								.getSinglePoint(startSignal))));
+	}
+
+	/**
+	 * @return the vorsignals of the section start signal
+	 */
+	public Set<Signal> getVorSignalOfSection() {
+		return vorSignalOfSection;
 	}
 }

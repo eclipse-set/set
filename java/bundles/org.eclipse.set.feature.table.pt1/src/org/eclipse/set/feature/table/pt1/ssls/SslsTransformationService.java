@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.eclipse.set.core.services.enumtranslation.EnumTranslationService;
+import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.feature.table.PlanPro2TableTransformationService;
 import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableTransformationService;
 import org.eclipse.set.feature.table.pt1.messages.Messages;
@@ -47,6 +48,9 @@ public class SslsTransformationService
 	@Reference
 	EnumTranslationService enumTranslationService;
 
+	@Reference
+	TopologicalGraphService topGraphService;
+
 	@Override
 	protected String getTableHeading() {
 		return messages.SslsTableView_Heading;
@@ -72,7 +76,8 @@ public class SslsTransformationService
 
 	@Override
 	public TableModelTransformator<MultiContainer_AttributeGroup> createTransformator() {
-		return new SslsTransformator(cols, enumTranslationService, eventAdmin);
+		return new SslsTransformator(cols, enumTranslationService, eventAdmin,
+				topGraphService);
 	}
 
 	@Override
