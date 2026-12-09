@@ -274,7 +274,7 @@ npm/npmjs/-/dom-converter/0.2.0, MIT, approved, clearlydefined
 npm/npmjs/-/dom-serializer/1.4.1, MIT, approved, clearlydefined
 npm/npmjs/-/domelementtype/2.3.0, BSD-2-Clause, approved, #24835
 npm/npmjs/-/domhandler/4.3.1, BSD-2-Clause, approved, clearlydefined
-npm/npmjs/-/dompurify/3.4.15, Apache-2.0 OR MPL-2.0, approved, #27185
+npm/npmjs/-/dompurify/3.4.17, Apache-2.0 OR MPL-2.0, approved, #27185
 npm/npmjs/-/domutils/2.8.0, BSD-2-Clause, approved, clearlydefined
 npm/npmjs/-/dot-case/3.0.4, MIT, approved, clearlydefined
 npm/npmjs/-/dotenv/18.0.10, BSD-2-Clause, approved, #31606
@@ -454,7 +454,7 @@ npm/npmjs/-/minimatch/3.1.5, ISC, approved, #24852
 npm/npmjs/-/minimist/1.2.8, MIT, approved, #5886
 npm/npmjs/-/minimizer-webpack-plugin/5.13.1, MIT AND BSD-3-Clause, approved, #32635
 npm/npmjs/-/mlly/1.8.2, MIT, approved, #22998
-npm/npmjs/-/monaco-editor/0.57.0, MIT AND Apache-2.0 AND X11 AND W3C-20150513 AND Unicode-DFS-2016 AND Unicode-TOU AND MPL-2.0 AND CC-BY-4.0, approved, #32034
+npm/npmjs/-/monaco-editor/0.58.0, MIT AND Apache-2.0 AND CC-BY-4.0 AND W3C-20150513 AND MPL-2.0, approved, #34612
 npm/npmjs/-/ms/2.0.0, MIT, approved, #31386
 npm/npmjs/-/ms/2.1.2, MIT, approved, #5895
 npm/npmjs/-/ms/2.1.3, MIT, approved, #5895
@@ -616,6 +616,7 @@ npm/npmjs/-/ts-api-utils/2.5.0, MIT, approved, #27032
 npm/npmjs/-/ts-loader/9.6.2, MIT AND ISC, approved, #29657
 npm/npmjs/-/tslib/1.14.1, 0BSD, approved, clearlydefined
 npm/npmjs/-/tslib/2.8.1, 0BSD, approved, #24809
+npm/npmjs/-/tslib/2.9.1, 0BSD, approved, #32909
 npm/npmjs/-/tsyringe/4.10.0, MIT, approved, #26331
 npm/npmjs/-/type-check/0.4.0, MIT, approved, clearlydefined
 npm/npmjs/-/type-fest/0.20.2, CC0-1.0 AND MIT, approved, clearlydefined
@@ -840,11 +841,12 @@ npm/npmjs/@typescript-eslint/types/8.74.0, MIT, approved, #34227
 npm/npmjs/@typescript-eslint/typescript-estree/8.74.0, MIT, approved, #34253
 npm/npmjs/@typescript-eslint/utils/8.74.0, MIT, approved, #34316
 npm/npmjs/@typescript-eslint/visitor-keys/8.74.0, MIT, approved, #34246
-npm/npmjs/@vitejs/plugin-vue/6.0.10, MIT, approved, #26690
+npm/npmjs/@vitejs/plugin-vue/6.0.11, MIT, approved, #26690
 npm/npmjs/@volar/language-core/2.4.30, MIT, approved, #15619
 npm/npmjs/@volar/language-service/2.4.30, MIT, approved, #15618
 npm/npmjs/@volar/source-map/2.4.30, MIT, approved, #15620
 npm/npmjs/@volar/typescript/2.4.30, MIT, approved, #15615
+npm/npmjs/@vscode/diff/0.0.2-145, MIT, approved, #34611
 npm/npmjs/@vue-macros/common/3.1.4, MIT, approved, #29851
 npm/npmjs/@vue/compiler-core/3.5.45, MIT AND ISC, approved, #16069
 npm/npmjs/@vue/compiler-dom/3.5.45, MIT AND ISC, approved, #16068
