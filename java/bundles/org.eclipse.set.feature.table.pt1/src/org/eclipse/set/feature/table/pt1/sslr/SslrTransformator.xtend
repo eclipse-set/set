@@ -58,11 +58,11 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 	private def Table create factory.table transform(
 		MultiContainer_AttributeGroup container) {
 		container.fstrZugRangier.filter[isR].forEach [ it |
-				if (Thread.currentThread.interrupted) {
-					return
-				}
-				it.transform
-			]
+			if (Thread.currentThread.interrupted) {
+				return
+			}
+			it.transform
+		]
 		return
 	}
 
@@ -151,14 +151,15 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 						bezeichnung?.bezGleisBezeichnung?.wert
 					].filterNull)
 				}
-				
+
 				if (fstr.fstrRangier?.rangierGegenfahrtausschluss?.wert !==
 					null) {
-						val bezeichnung = fstr.container.gleisBezeichnung.filter [
+					val bezeichnung = fstr.container.gleisBezeichnung.filter [
 						intersects(fstr?.fstrFahrweg?.zielSignal)
 					].map[bezeichnung?.bezGleisBezeichnung?.wert].filterNull
 					if (!bezeichnung.empty && result.addAll(bezeichnung)) {
-						addTopologicalCell(cols.getColumn(Inselgleis_Bezeichnung))	
+						addTopologicalCell(
+							cols.getColumn(Inselgleis_Bezeichnung))
 					}
 				}
 				return result
@@ -280,15 +281,6 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 				bedienAnzeigeElement
 			]?.filterNull ?: Collections.emptyList
 
-		val besondersRangierFstrs = fstrZugRangier.IDFstrAusschlussBesonders?.
-			filter [
-				value.isR
-			]?.filterNull ?: Collections.emptyList
-
-		val zugFstrs = fstrZugRangier.IDFstrAusschlussBesonders?.filter [
-			fstrZugRangier?.fstrRangier.fstrRangierArt.wert?.literal?.
-				substring(0, 1) == "Z"
-		]?.filterNull ?: Collections.emptyList
 		fillSwitch(
 			cols.getColumn(Bemerkung),
 			fstrZugRangier,
@@ -304,24 +296,15 @@ class SslrTransformator extends AbstractPlanPro2TableModelTransformator {
 				]
 			),
 			new Case<Fstr_Zug_Rangier>(
+				[!IDFstrAusschlussBesonders.nullOrEmpty],
 				[
-					!besondersRangierFstrs.empty
-				],
-				[
-					val fahrWegStartZiel = IDFstrAusschlussBesonders.map [
-						value.fstrFahrweg.transformFahrwegStartZiel
-					]
-
-					'''«FOR fwsz : fahrWegStartZiel.filterNull SEPARATOR ", "»«fwsz»«ENDFOR»'''.
-						toString.trim
-				]
-			),
-			new Case<Fstr_Zug_Rangier>(
-				[
-					!zugFstrs.empty
-				],
-				[ zugRangier |
-					'''«FOR fstr : zugFstrs SEPARATOR ", "»«fstr?.value?.fstrZugRangierBezeichnung»«ENDFOR»'''
+					val fstrAusschlussBesonders = IDFstrAusschlussBesonders.map [
+						value.fstrZugRangierBezeichnung
+					].filterNull
+					if (!fstrAusschlussBesonders.nullOrEmpty) {
+						return '''Besonderer Ausschluss: «FOR label : fstrAusschlussBesonders SEPARATOR ", "»«label»«ENDFOR»'''
+					}
+					return ""
 				]
 			)
 		)

@@ -569,25 +569,23 @@ class SslzTransformator extends AbstractPlanPro2TableModelTransformator {
 
 								'''«FOR bae : bedAnzeigeElemente»«bae.comment[translate]»«bae» «ENDFOR»'''.
 									toString.trim
-							]), new Case<Fstr_Zug_Rangier>([
-								!IDFstrAusschlussBesonders.empty
-							], [
+							]), new Case<Fstr_Zug_Rangier>(
+								[!IDFstrAusschlussBesonders.nullOrEmpty], [
 								val fstrAusschlussBesonders = IDFstrAusschlussBesonders.
 									map [
-										value?.getZugFstrBezeichnung([ art |
-											isZ(art)
-										])
-									]
+										value?.fstrZugRangierBezeichnung
+									].filterNull
 
-								'''«FOR s : fstrAusschlussBesonders»«s» «ENDFOR»'''.
+								'''«IF !fstrAusschlussBesonders.nullOrEmpty»Besonderer Ausschluss: «ENDIF»«
+								»«FOR s : fstrAusschlussBesonders»«s» «ENDFOR»'''.
 									toString.trim
 							]))
 						val content = switchCase?.filling?.apply(fstr)
 						return content?.filterNull?.sortWith(
 							switchCase?.comparator)?.join(
-							switchCase?.seperator === null
-								? ITERABLE_FILLING_SEPARATOR
-								: switchCase.seperator)
+							switchCase?.seperator ===
+								null ? ITERABLE_FILLING_SEPARATOR : switchCase.
+								seperator)
 					], nextBlockFstr)
 				]
 			)
