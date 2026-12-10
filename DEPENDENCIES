@@ -468,7 +468,7 @@ npm/npmjs/-/negotiator/0.6.4, MIT, approved, clearlydefined
 npm/npmjs/-/negotiator/1.0.0, MIT, approved, clearlydefined
 npm/npmjs/-/no-case/3.0.4, MIT, approved, clearlydefined
 npm/npmjs/-/node-releases/2.0.36, MIT, approved, #1954
-npm/npmjs/-/node-stream-zip/1.16.0, MIT, approved, #30202
+npm/npmjs/-/node-stream-zip/1.17.0, MIT, approved, #34699
 npm/npmjs/-/normalize-path/3.0.0, MIT, approved, clearlydefined
 npm/npmjs/-/nostics/1.3.0, MIT, approved, #32681
 npm/npmjs/-/nth-check/2.1.1, BSD-2-Clause, approved, #24833
