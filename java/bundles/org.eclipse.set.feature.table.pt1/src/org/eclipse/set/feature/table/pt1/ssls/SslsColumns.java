@@ -25,25 +25,52 @@ public class SslsColumns {
 	/**
 	 * Ssls.Grundsatzangaben.Fahrweg.Start
 	 */
-	public static final String Fahrweg_Start = "B";
+	public static final String Schrim_System = "B";
 
 	/**
 	 * Ssls.Grundsatzangaben.Fahrweg.Ziel
 	 */
-	public static final String Fahrweg_Ziel = "C";
+	public static final String Kern_Zusatzlicht = "C";
 
 	/**
 	 * Ssls.Grundsatzangaben.Fahrweg.Entscheidungsweiche
 	 */
-	public static final String Entscheidungsweiche = "D";
+	public static final String Geschwindigkeit_Anzeiger = "D";
 
 	/**
 	 * Ssls.Grundsatzangaben.Durchrutschweg.Bezeichnung
 	 */
-	public static final String DWeg = "E";
+	public static final String Geschwindigkeit_VorAnzeiger = "E";
 
 	/**
 	 * Ssls.Grundsatzangaben.Art
 	 */
-	public static final String FstrArt = "F";
+	public static final String Richtung_Anzeiger = "F";
+	/**
+	 * Ssls.Grundsatzangaben.Art
+	 */
+	public static final String Richtung_VorAnzeiger = "G";
+	/**
+	 * Ssls.Grundsatzangaben.Art
+	 */
+	public static final String Zs = "H";
+
+	public static int colPositionFromStringToInt(final String colPosition) {
+		int n = 0;
+		for (final char c : colPosition.toCharArray()) {
+			n = n * 26 + c - 'A' + 1;
+		}
+		return n;
+	}
+
+	public static String colPositionFromIntToString(final int position) {
+		final StringBuilder stringBuilder = new StringBuilder();
+		int charIndex = position;
+		while (charIndex > 0) {
+			charIndex--;
+			stringBuilder.insert(0, (char) ('A' + charIndex % 26));
+			charIndex /= 26;
+		}
+		return stringBuilder.toString();
+	}
 }

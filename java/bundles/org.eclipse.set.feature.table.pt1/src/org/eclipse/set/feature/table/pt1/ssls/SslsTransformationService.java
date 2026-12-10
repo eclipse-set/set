@@ -19,8 +19,12 @@ import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.feature.table.PlanPro2TableTransformationService;
 import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableTransformationService;
 import org.eclipse.set.feature.table.pt1.messages.Messages;
+import org.eclipse.set.model.tablemodel.ColumnDescriptor;
+import org.eclipse.set.model.tablemodel.Table;
+import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
 import org.eclipse.set.ppmodel.extensions.container.MultiContainer_AttributeGroup;
 import org.eclipse.set.ppmodel.extensions.utils.TableNameInfo;
+import org.eclipse.set.utils.table.ColumnDescriptorModelBuilder;
 import org.eclipse.set.utils.table.TableInfo.Pt1TableCategory;
 import org.eclipse.set.utils.table.TableModelTransformator;
 import org.osgi.service.component.annotations.Component;
@@ -50,6 +54,8 @@ public class SslsTransformationService
 
 	@Reference
 	TopologicalGraphService topGraphService;
+
+	private ColumnDescriptorModelBuilder columnBuilder;
 
 	@Override
 	protected String getTableHeading() {
@@ -84,6 +90,24 @@ public class SslsTransformationService
 	protected String getRemarkColumnPosition() {
 		// Ssls does not have a remark column
 		return null;
+	}
+
+	// @Override
+	// public ColumnDescriptor fillHeaderDescriptions(
+	// final ColumnDescriptorModelBuilder builder) {
+	// final ColumnDescriptor fillHeaderDescriptions =
+	// super.fillHeaderDescriptions(
+	// builder);
+	// return fillHeaderDescriptions;
+	// }
+
+	@Override
+	public Table transform(final MultiContainer_AttributeGroup model) {
+		final Table table = super.transform(model);
+		final ColumnDescriptor root = ColumnDescriptorExtensions
+				.getRoot(table.getColumndescriptors().getFirst());
+		ColumnDescriptorExtensions.addMissingHeadingUnits(root);
+		return table;
 	}
 
 	@Override

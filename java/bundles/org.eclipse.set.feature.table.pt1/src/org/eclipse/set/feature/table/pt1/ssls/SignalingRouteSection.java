@@ -17,15 +17,28 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import org.eclipse.nebula.widgets.nattable.sort.SortDirectionEnum;
 import org.eclipse.set.basis.Pair;
+import org.eclipse.set.basis.graph.DirectedEdgePath;
+import org.eclipse.set.core.services.graph.TopologicalGraphService;
+import org.eclipse.set.model.planpro.Basisobjekte.Punkt_Objekt_TOP_Kante_AttributeGroup;
 import org.eclipse.set.model.planpro.Fahrstrasse.Fstr_DWeg;
 import org.eclipse.set.model.planpro.Fahrstrasse.Fstr_Zug_Rangier;
+import org.eclipse.set.model.planpro.Geodaten.TOP_Kante;
+import org.eclipse.set.model.planpro.Geodaten.TOP_Knoten;
 import org.eclipse.set.model.planpro.Signale.Signal;
 import org.eclipse.set.model.planpro.Weichen_und_Gleissperren.W_Kr_Gsp_Element;
+import org.eclipse.set.ppmodel.extensions.BereichObjektExtensions;
+import org.eclipse.set.ppmodel.extensions.EObjectExtensions;
 import org.eclipse.set.ppmodel.extensions.FstrZugRangierExtensions;
+import org.eclipse.set.ppmodel.extensions.SignalExtensions;
 import org.eclipse.set.ppmodel.extensions.utils.GestellteWeiche;
+
+import com.google.common.collect.Streams;
 
 /**
  * The route section belong to the signaling section
@@ -65,6 +78,12 @@ public class SignalingRouteSection {
 	 */
 	private List<GestellteWeiche> decisionTrackSwitches;
 	private final Fstr_Zug_Rangier routeSection;
+	private final TreeSet<Signal> sectionRelevantSignals;
+	private final TopologicalGraphService graphService;
+
+	public SortedSet<Signal> getSectionRelevantSignals() {
+		return sectionRelevantSignals;
+	}
 
 	/**
 	 * @return the end {@link Signal} of this section
@@ -119,8 +138,9 @@ public class SignalingRouteSection {
 	 *            the {@link Fstr_Zug_Rangier}
 	 */
 	public SignalingRouteSection(final Signal start,
-			final Fstr_Zug_Rangier routeSection) {
-		this(start, routeSection, new LinkedList<>());
+			final Fstr_Zug_Rangier routeSection,
+			final TopologicalGraphService graphService) {
+		this(start, routeSection, new LinkedList<>(), graphService);
 	}
 
 	/**
@@ -133,15 +153,20 @@ public class SignalingRouteSection {
 	 */
 	public SignalingRouteSection(final Signal start,
 			final Fstr_Zug_Rangier routeSection,
-			final List<SignalingRouteSection> preRouteSection) {
+			final List<SignalingRouteSection> preRouteSection,
+			final TopologicalGraphService graphService) {
 		this.startSignalingSectionSignal = start;
 		this.preRouteSections = preRouteSection;
 		this.routeSection = routeSection;
+		this.graphService = graphService;
 		this.endRouteSecionSignal = FstrZugRangierExtensions
 				.getZielSignal(routeSection);
 		this.dweg = getNullableObject(routeSection,
 				FstrZugRangierExtensions::getFstrDWeg).orElse(null);
 		this.sectionType = FstrZugRangierExtensions.getFstrZugArt(routeSection);
+		this.sectionRelevantSignals = new TreeSet<>(
+				SignalingSection.signalBetweenComparator(graphService,
+						startSignalingSectionSignal, SortDirectionEnum.ASC));
 		determineDecisionTrackSwitches(routeSection, sectionType);
 	}
 
@@ -192,6 +217,45 @@ public class SignalingRouteSection {
 		return Collections.emptyList();
 	}
 
+	/**
+	 * @param graphService
+	 */
+	public void determineRelevantSignalsOfSection() {
+		Signal start = startSignalingSectionSignal;
+		sectionRelevantSignals.add(start);
+		for (final SignalingRouteSection route : preRouteSections) {
+			final Signal next = route.getEndRouteSecionSignal();
+			sectionRelevantSignals.addAll(route.getSectionRelevantSignals());
+			start = next;
+		}
+		sectionRelevantSignals.addAll(getSchaltbareSignalBetween(routeSection,
+				start, endRouteSecionSignal));
+		sectionRelevantSignals.add(endRouteSecionSignal);
+	}
+
+	private List<Signal> getSchaltbareSignalBetween(
+			final Fstr_Zug_Rangier fstrZug, final Signal start,
+			final Signal end) {
+		final DirectedEdgePath<TOP_Kante, TOP_Knoten, Punkt_Objekt_TOP_Kante_AttributeGroup> path = BereichObjektExtensions
+				.getPath(FstrZugRangierExtensions.getFstrFahrweg(fstrZug),
+						start, end);
+		return Streams.stream(path.getPointIterator())
+				.filter(potk -> potk.eContainer() instanceof Signal)
+				.map(potk -> Signal.class.cast(potk.eContainer()))
+				.filter(s -> SignalExtensions.getSignalbegriffe(s)
+						.stream()
+						.anyMatch(begriff -> EObjectExtensions
+								.getNullableObject(begriff,
+										b -> b.getSignalSignalbegriffAllg()
+												.getGeschaltet()
+												.getWert())
+								.orElse(Boolean.FALSE)
+								.booleanValue()))
+				.filter(s -> SignalExtensions.isSameWirkrichtung(graphService,
+						start, s))
+				.toList();
+	}
+
 	@SuppressWarnings("nls")
 	@Override
 	public String toString() {
@@ -207,6 +271,5 @@ public class SignalingRouteSection {
 				getTableBezeichnung(endRouteSecionSignal), dwegStr));
 		return listStr.stream()
 				.collect(Collectors.joining(SECTION_STR_DELIMITER));
-
 	}
 }
