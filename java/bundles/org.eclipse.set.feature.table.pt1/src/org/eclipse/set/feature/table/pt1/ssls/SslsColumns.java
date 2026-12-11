@@ -10,6 +10,15 @@
  */
 package org.eclipse.set.feature.table.pt1.ssls;
 
+import java.util.List;
+
+import org.eclipse.set.model.tablemodel.ColumnDescriptor;
+import org.eclipse.set.model.tablemodel.Table;
+import org.eclipse.set.model.tablemodel.TablemodelFactory;
+import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
+import org.eclipse.set.utils.table.ColumnDescriptorModelBuilder;
+import org.eclipse.set.utils.table.GroupBuilder;
+
 /**
  * Symbolic addressing for Ssls columns.
  * 
@@ -72,5 +81,58 @@ public class SslsColumns {
 			charIndex /= 26;
 		}
 		return stringBuilder.toString();
+	}
+
+	/**
+	 * @param table
+	 * @param blockCount
+	 */
+	public static void addNewSignalingInfoBlock(final Table table,
+			final int blockCount) {
+		final List<String> infoBlockColumnsPosition = List.of(Schrim_System,
+				Kern_Zusatzlicht, Geschwindigkeit_Anzeiger,
+				Geschwindigkeit_VorAnzeiger, Richtung_Anzeiger,
+				Richtung_VorAnzeiger, Zs);
+		final List<ColumnDescriptor> infoBlockColumn = table
+				.getColumndescriptors()
+				.stream()
+				.filter(col -> col.getColumnPosition() != null
+						&& infoBlockColumnsPosition
+								.contains(col.getColumnPosition())
+						&& !col.isUnit())
+				.sorted((first, second) -> first.getColumnPosition()
+						.compareTo(second.getColumnPosition()))
+				.toList();
+		if (infoBlockColumn.isEmpty()) {
+			return;
+		}
+		final ColumnDescriptor first = table.getColumndescriptors().getFirst();
+		final ColumnDescriptor rootColumn = ColumnDescriptorExtensions
+				.getRoot(first);
+
+		final ColumnDescriptorModelBuilder columnDescriptorModelBuilder = new ColumnDescriptorModelBuilder(
+				table);
+
+		final GroupBuilder rootBuilder = new GroupBuilder(
+				columnDescriptorModelBuilder, rootColumn);
+		final ColumnDescriptor blockParent = infoBlockColumn.getFirst()
+				.getParent();
+		int lastPosition = colPositionFromStringToInt(Zs);
+		for (int i = 1; i < blockCount; i++) {
+			final GroupBuilder group = rootBuilder
+					.addGroup(blockParent.getLabel());
+			for (final ColumnDescriptor col : infoBlockColumn) {
+				final ColumnDescriptor newCol = TablemodelFactory.eINSTANCE
+						.createColumnDescriptor();
+				final String colPositionStr = SslsColumns
+						.colPositionFromIntToString(++lastPosition);
+				newCol.setColumnPosition(colPositionStr);
+				newCol.setWidth(col.getWidth());
+				newCol.setHeight(col.getHeight());
+				newCol.setLabel(col.getLabel());
+				group.add(newCol, "");
+			}
+		}
+
 	}
 }

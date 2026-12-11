@@ -123,7 +123,7 @@ abstract class AbstractPlanPro2TableModelTransformator extends AbstractTableMode
 	}
 
 	def ColumnDescriptor getColumn(Set<ColumnDescriptor> columns, String pos) {
-		val column = columns.filter[!unit].findFirst [
+		val column = columns.findFirst [
 			columnPosition !== null && columnPosition.equals(pos)
 		]
 		if (column === null) {

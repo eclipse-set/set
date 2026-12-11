@@ -24,7 +24,6 @@ import org.eclipse.set.model.tablemodel.Table;
 import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
 import org.eclipse.set.ppmodel.extensions.container.MultiContainer_AttributeGroup;
 import org.eclipse.set.ppmodel.extensions.utils.TableNameInfo;
-import org.eclipse.set.utils.table.ColumnDescriptorModelBuilder;
 import org.eclipse.set.utils.table.TableInfo.Pt1TableCategory;
 import org.eclipse.set.utils.table.TableModelTransformator;
 import org.osgi.service.component.annotations.Component;
@@ -54,8 +53,6 @@ public class SslsTransformationService
 
 	@Reference
 	TopologicalGraphService topGraphService;
-
-	private ColumnDescriptorModelBuilder columnBuilder;
 
 	@Override
 	protected String getTableHeading() {
@@ -91,15 +88,6 @@ public class SslsTransformationService
 		// Ssls does not have a remark column
 		return null;
 	}
-
-	// @Override
-	// public ColumnDescriptor fillHeaderDescriptions(
-	// final ColumnDescriptorModelBuilder builder) {
-	// final ColumnDescriptor fillHeaderDescriptions =
-	// super.fillHeaderDescriptions(
-	// builder);
-	// return fillHeaderDescriptions;
-	// }
 
 	@Override
 	public Table transform(final MultiContainer_AttributeGroup model) {

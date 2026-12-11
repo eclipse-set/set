@@ -157,7 +157,7 @@ public class ToolboxTableView extends BasePart {
 	private ExportService exportService;
 	protected NatTable natTable;
 
-	private final List<TableRow> tableInstances = Lists.newLinkedList();
+	protected final List<TableRow> tableInstances = Lists.newLinkedList();
 
 	private ToolboxEventHandler<JumpToTableEvent> tableSelectRowHandler;
 	private ToolboxEventHandler<TableDataChangeEvent> tableDataChangeHandler;
@@ -171,7 +171,7 @@ public class ToolboxTableView extends BasePart {
 	@Inject
 	UISynchronize sync;
 
-	Table table;
+	protected Table table;
 
 	@Inject
 	protected TableService tableService;
@@ -451,8 +451,7 @@ public class ToolboxTableView extends BasePart {
 		// the abstract constructor is called before the subclass constructor
 		// is called
 		Assert.isNotNull(tableInstances);
-		bodyDataProvider = new TableModelInstanceBodyDataProvider(
-				TableExtensions.getPropertyCount(table), tableInstances);
+		bodyDataProvider = getSpaningDataProvider();
 
 		final SpanningDataLayer bodyDataLayer = new SpanningDataLayer(
 				bodyDataProvider);
@@ -978,5 +977,10 @@ public class ToolboxTableView extends BasePart {
 			getDialogService().openInformation(getToolboxShell(),
 					getViewTitle(), messages.TableTransform_Sort_Error);
 		}
+	}
+
+	protected TableModelInstanceBodyDataProvider getSpaningDataProvider() {
+		return new TableModelInstanceBodyDataProvider(
+				TableExtensions.getPropertyCount(table), tableInstances);
 	}
 }

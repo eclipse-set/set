@@ -42,4 +42,9 @@ public class SslsDescriptionService
 	protected String getTableShortcut() {
 		return messages.ToolboxTableNameSslsShort;
 	}
+
+	@Override
+	protected String getContributionURI() {
+		return "bundleclass://org.eclipse.set.feature.table.pt1/org.eclipse.set.feature.table.pt1.ssls.SslsTableView"; //$NON-NLS-1$
+	}
 }

@@ -216,7 +216,15 @@ public final class TableServiceImpl implements TableService {
 		if (zielTable == null || startTable == null) {
 			return null;
 		}
-
+		// The table columns of ssls sind dynamic, also between initial and
+		// final state can the columns difference, therefore currently transform
+		// only final state
+		if (tableInfo.shortcut().equals("ssls")) {
+			final Table mockStart = EcoreUtil.copy(zielTable);
+			mockStart.getTablecontent().getRowgroups().clear();
+			return diffServiceMap.get(TableCompareType.STATE)
+					.createDiffTable(mockStart, zielTable);
+		}
 		return diffServiceMap.get(TableCompareType.STATE)
 				.createDiffTable(startTable, zielTable);
 	}

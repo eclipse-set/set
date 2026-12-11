@@ -1,0 +1,131 @@
+/**
+ * Copyright (c) 2026 DB InfraGO AG and others
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License v2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ * 
+ */
+package org.eclipse.set.feature.table.pt1.ssls;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.eclipse.nebula.widgets.nattable.layer.cell.DataCell;
+import org.eclipse.set.feature.table.ToolboxTableView;
+import org.eclipse.set.model.tablemodel.ColumnDescriptor;
+import org.eclipse.set.model.tablemodel.RowGroup;
+import org.eclipse.set.model.tablemodel.TableRow;
+import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
+import org.eclipse.set.model.tablemodel.extensions.RowGroupExtensions;
+import org.eclipse.set.model.tablemodel.extensions.TableExtensions;
+import org.eclipse.set.model.tablemodel.extensions.TableRowExtensions;
+import org.eclipse.set.utils.table.TableModelInstanceBodyDataProvider;
+
+/**
+ * 
+ */
+public class SslsTableView extends ToolboxTableView {
+	private class SslsBodyDataProvider
+			extends TableModelInstanceBodyDataProvider {
+		private final Map<Integer, ColumnDescriptor> leaves;
+
+		public SslsBodyDataProvider(final int propertyCount,
+				final List<TableRow> instances) {
+			super(propertyCount, instances);
+			final RowGroup group = TableRowExtensions
+					.getGroup(instances.getFirst());
+			leaves = ColumnDescriptorExtensions
+					.getLeaves(RowGroupExtensions.getTable(group)
+							.getColumndescriptors()
+							.getFirst())
+					.stream()
+					.collect(Collectors.toMap(
+							col -> Integer.valueOf(
+									SslsColumns.colPositionFromStringToInt(
+											col.getColumnPosition()) - 1),
+							col -> col));
+		}
+
+		@Override
+		public DataCell getCellByPosition(final int column, final int row) {
+			final int startColumnPosition = getStartColumnPosition(column, row);
+			final int spanColumn = getColumnSpan(startColumnPosition, row);
+			final int rowStartPosition = getRowStartPosition(column, row);
+			final int rowSpan = getRowSpan(column, row);
+			return new DataCell(startColumnPosition, rowStartPosition,
+					spanColumn, rowSpan);
+		}
+
+		@SuppressWarnings("boxing")
+		private boolean isMergeable(final int colIndexA, final int colIndexB,
+				final int rowIndex) {
+			final ColumnDescriptor colA = leaves.get(colIndexA);
+			final ColumnDescriptor colB = leaves.get(colIndexB);
+			if (colA != null && colB != null && colA.isUnit()
+					&& colB.isUnit()) {
+				return isColumnGroupMergeable(colA.getParent(),
+						colB.getParent(), rowIndex);
+			}
+			return false;
+		}
+
+		private boolean isColumnGroupMergeable(final ColumnDescriptor colA,
+				final ColumnDescriptor colB, final int row) {
+			// Both column should be enable column merge and the columns
+			// different
+			// group should not be merge
+			if (ColumnDescriptorExtensions.isRoot(colA.getParent())
+					|| colA.getParent() != colB.getParent()) {
+				return false;
+			}
+			// The rows with even index are the signal label row
+			return row % 2 == 0;
+		}
+
+		protected int getStartColumnPosition(final int columnPosition,
+				final int rowPosition) {
+			int columnPos;
+			for (columnPos = columnPosition; columnPos >= 0; columnPos--) {
+				if (columnPos <= 0 || !isMergeable(columnPosition,
+						columnPosition - 1, rowPosition)) {
+					break;
+				}
+			}
+			return columnPos;
+		}
+
+		protected int getColumnSpan(final int columnPosition,
+				final int rowPosition) {
+			int span = 1;
+			int pos = columnPosition;
+			while (pos < getColumnCount() - 1
+					&& isMergeable(pos, pos + 1, rowPosition)) {
+				span++;
+				pos++;
+			}
+			return span;
+		}
+
+		protected int getRowStartPosition(final int columnPosition,
+				final int rowPosition) {
+			return rowPosition % 2 != 0 && columnPosition == 0 ? rowPosition - 1
+					: rowPosition;
+		}
+
+		protected int getRowSpan(final int columnPosition,
+				final int rowPosition) {
+			return rowPosition % 2 == 0 && columnPosition == 0 ? 2 : 1;
+		}
+	}
+
+	@Override
+	protected TableModelInstanceBodyDataProvider getSpaningDataProvider() {
+		return new SslsBodyDataProvider(TableExtensions.getPropertyCount(table),
+				tableInstances);
+
+	}
+}
