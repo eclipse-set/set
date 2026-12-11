@@ -4,7 +4,7 @@ Bundle-Name: Toolbox Application Tests
 Bundle-SymbolicName: org.eclipse.set.application.test
 Bundle-Version: 2.8.0.qualifier
 Fragment-Host: org.eclipse.set.application
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: Eclipse Signalling Engineering Toolbox
 Import-Package: com.google.common.util.concurrent.internal,
  net.bytebuddy;version="[1.17.0,2.0.0)",

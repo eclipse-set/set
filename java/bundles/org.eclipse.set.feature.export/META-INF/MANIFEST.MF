@@ -13,13 +13,13 @@ Require-Bundle: org.eclipse.set.model.tablemodel,
  org.eclipse.e4.ui.model.workbench;bundle-version="2.1.800.v20200828-0938",
  org.apache.xmlgraphics,
  org.apache.pdfbox
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Import-Package: com.fasterxml.jackson.core,
  com.fasterxml.jackson.databind,
  com.fasterxml.jackson.databind.module,
- jakarta.annotation;version="[2.1.0,3.0.0)",
- jakarta.inject;version="1.0.0",
- org.apache.commons.io;version="2.2.0",
+ jakarta.annotation;version="0.0.0",
+ jakarta.inject,
+ org.apache.commons.io,
  org.apache.fop.apps,
  org.apache.fop.apps.io,
  org.apache.fop.configuration,

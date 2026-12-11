@@ -4,5 +4,5 @@ Bundle-Name: PlanPro Edit Support Toolbox nl_de
 Bundle-SymbolicName: org.eclipse.set.i18n.model.nl_de
 Bundle-Version: 2.8.0.qualifier
 Fragment-Host: org.eclipse.set.model.planpro.edit
-Bundle-RequiredExecutionEnvironment: JavaSE-21
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-Vendor: Eclipse Signalling Engineering Toolbox
