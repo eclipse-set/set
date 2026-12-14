@@ -26,9 +26,15 @@ import org.eclipse.set.model.tablemodel.extensions.TableRowExtensions;
 import org.eclipse.set.utils.table.TableModelInstanceBodyDataProvider;
 
 /**
+ * Custom table view part for Ssls
  * 
+ * @author truong
  */
 public class SslsTableView extends ToolboxTableView {
+
+	/**
+	 * Ssls body data provider with special spanning handle
+	 */
 	private class SslsBodyDataProvider
 			extends TableModelInstanceBodyDataProvider {
 		private final Map<Integer, ColumnDescriptor> leaves;

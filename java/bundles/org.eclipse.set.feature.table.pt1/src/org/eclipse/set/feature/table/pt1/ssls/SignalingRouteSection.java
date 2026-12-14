@@ -78,11 +78,35 @@ public class SignalingRouteSection {
 	 */
 	private List<GestellteWeiche> decisionTrackSwitches;
 	private final Fstr_Zug_Rangier routeSection;
-	private final TreeSet<Signal> sectionRelevantSignals;
+	private TreeSet<Signal> sectionControllableSignals = null;
 	private final TopologicalGraphService graphService;
 
-	public SortedSet<Signal> getSectionRelevantSignals() {
-		return sectionRelevantSignals;
+	/**
+	 * @return the controllable Signals along the section, facing the same
+	 *         direction like start signal
+	 */
+	public SortedSet<Signal> getSectionControllableSignals() {
+		if (sectionControllableSignals == null) {
+			sectionControllableSignals = new TreeSet<>(
+					SignalingSection.signalBetweenComparator(graphService,
+							startSignalingSectionSignal,
+							SortDirectionEnum.ASC));
+			Signal start = startSignalingSectionSignal;
+			sectionControllableSignals.add(start);
+			for (final SignalingRouteSection route : preRouteSections) {
+				final Signal next = route.getEndRouteSecionSignal();
+				sectionControllableSignals
+						.addAll(route.getSectionControllableSignals());
+				start = next;
+			}
+			sectionControllableSignals.addAll(getSchaltbareSignalBetween(
+					routeSection, start, endRouteSecionSignal));
+			if (endRouteSecionSignal.getSignalReal() != null) {
+				sectionControllableSignals.add(endRouteSecionSignal);
+			}
+		}
+
+		return sectionControllableSignals;
 	}
 
 	/**
@@ -136,6 +160,8 @@ public class SignalingRouteSection {
 	 *            the start {@link Signal} of the signaling section
 	 * @param routeSection
 	 *            the {@link Fstr_Zug_Rangier}
+	 * @param graphService
+	 *            the {@link TopologicalGraphService}
 	 */
 	public SignalingRouteSection(final Signal start,
 			final Fstr_Zug_Rangier routeSection,
@@ -150,6 +176,8 @@ public class SignalingRouteSection {
 	 *            the train route section
 	 * @param preRouteSection
 	 *            the previous train route sections
+	 * @param graphService
+	 *            the {@link TopologicalGraphService}
 	 */
 	public SignalingRouteSection(final Signal start,
 			final Fstr_Zug_Rangier routeSection,
@@ -164,9 +192,6 @@ public class SignalingRouteSection {
 		this.dweg = getNullableObject(routeSection,
 				FstrZugRangierExtensions::getFstrDWeg).orElse(null);
 		this.sectionType = FstrZugRangierExtensions.getFstrZugArt(routeSection);
-		this.sectionRelevantSignals = new TreeSet<>(
-				SignalingSection.signalBetweenComparator(graphService,
-						startSignalingSectionSignal, SortDirectionEnum.ASC));
 		determineDecisionTrackSwitches(routeSection, sectionType);
 	}
 
@@ -215,22 +240,6 @@ public class SignalingRouteSection {
 					.toList();
 		}
 		return Collections.emptyList();
-	}
-
-	/**
-	 * @param graphService
-	 */
-	public void determineRelevantSignalsOfSection() {
-		Signal start = startSignalingSectionSignal;
-		sectionRelevantSignals.add(start);
-		for (final SignalingRouteSection route : preRouteSections) {
-			final Signal next = route.getEndRouteSecionSignal();
-			sectionRelevantSignals.addAll(route.getSectionRelevantSignals());
-			start = next;
-		}
-		sectionRelevantSignals.addAll(getSchaltbareSignalBetween(routeSection,
-				start, endRouteSecionSignal));
-		sectionRelevantSignals.add(endRouteSecionSignal);
 	}
 
 	private List<Signal> getSchaltbareSignalBetween(

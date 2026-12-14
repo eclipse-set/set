@@ -50,7 +50,7 @@ public class SignalingSection {
 	private final List<Fstr_Zug_Rangier> allTrainRoute;
 	private final int MAXIMAL_ROUTE_SECTION = 4;
 	private final TopologicalGraphService topGraphService;
-	private final List<Signal> vorSignalOfSection;
+	private Optional<List<Signal>> distantSignalsOfSection;
 
 	private static final List<ENUMFiktivesSignalFunktion> SPECIAL_HANLDE_FIKTIVE_SIGNAL = List
 			.of(ENUM_FIKTIVES_SIGNAL_FUNKTION_ZUG_START_AWANST,
@@ -73,10 +73,7 @@ public class SignalingSection {
 				.toList();
 		signalingRouteSections = new LinkedHashSet<>();
 		this.topGraphService = topGraphService;
-		vorSignalOfSection = new LinkedList<>();
 		determineFstrAbschnitte();
-		// determinVorSignal();
-		// determineRelevantSignalsOfSection();
 	}
 
 	private void determineFstrAbschnitte() {
@@ -191,36 +188,48 @@ public class SignalingSection {
 				.collect(Collectors.toSet());
 	}
 
+	/**
+	 * Determine the distant signals of the signaling section
+	 * 
+	 * @return the distant signals of section
+	 */
 	@SuppressWarnings("boxing")
-	public void determinVorSignal() {
-		final Set<Signal> relevantVorSignal = PunktObjektExtensions
-				.findRelevantPOInRadius( //
-						startSignal,
-						s -> SignalExtensions.isSameWirkrichtung(
-								topGraphService, startSignal, s),
-						container -> Streams.stream(container.getSignal())
-								.filter(s -> EObjectExtensions
-										.getNullableObject(s, e -> {
-											final ENUMSignalArt signalArt = e
-													.getSignalReal()
-													.getSignalRealAktivSchirm()
-													.getSignalArt()
-													.getWert();
-											return Boolean.valueOf(
-													signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNAL
-															|| signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNALWIEDERHOLER);
-										})
-										.orElse(Boolean.FALSE)
-										.booleanValue())
-								.toList(),
-						1300,
-						Optional.ofNullable(!PunktObjektTopKanteExtensions
-								.isWirkrichtungTopDirection(
-										PunktObjektExtensions
-												.getSinglePoint(startSignal))));
-		vorSignalOfSection.addAll(relevantVorSignal);
-		vorSignalOfSection.sort(signalBetweenComparator(topGraphService,
-				startSignal, SortDirectionEnum.ASC));
+	public List<Signal> getDistantSignals() {
+		if (distantSignalsOfSection == null
+				|| distantSignalsOfSection.isEmpty()) {
+			distantSignalsOfSection = Optional.of(new LinkedList<Signal>());
+			final Set<Signal> relevantDistantSignal = PunktObjektExtensions
+					.findRelevantPOInRadius( //
+							startSignal,
+							s -> SignalExtensions.isSameWirkrichtung(
+									topGraphService, startSignal, s),
+							container -> Streams.stream(container.getSignal())
+									.filter(s -> EObjectExtensions
+											.getNullableObject(s, e -> {
+												final ENUMSignalArt signalArt = e
+														.getSignalReal()
+														.getSignalRealAktivSchirm()
+														.getSignalArt()
+														.getWert();
+												return Boolean.valueOf(
+														signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNAL
+																|| signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNALWIEDERHOLER);
+											})
+											.orElse(Boolean.FALSE)
+											.booleanValue())
+									.toList(),
+							1300,
+							Optional.ofNullable(!PunktObjektTopKanteExtensions
+									.isWirkrichtungTopDirection(
+											PunktObjektExtensions
+													.getSinglePoint(
+															startSignal))));
+			distantSignalsOfSection.get().addAll(relevantDistantSignal);
+			distantSignalsOfSection.get()
+					.sort(signalBetweenComparator(topGraphService, startSignal,
+							SortDirectionEnum.ASC));
+		}
+		return distantSignalsOfSection.get();
 	}
 
 	protected static Comparator<Signal> signalBetweenComparator(
@@ -240,12 +249,5 @@ public class SignalingSection {
 			}
 			return secondDistance.compareTo(firstDistance);
 		};
-	}
-
-	/**
-	 * @return the vorsignals of the section start signal
-	 */
-	public List<Signal> getVorSignalOfSection() {
-		return vorSignalOfSection;
 	}
 }

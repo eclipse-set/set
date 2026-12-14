@@ -78,20 +78,17 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 			}
 			determineSignalingSections(start);
 		}
+		// Determine the needed signaling block
 		final Optional<Integer> maxRelevantSignalOfSection = signalingSections
 				.stream()
 				.flatMap(section -> {
-					section.determinVorSignal();
 					return section.getSignalingRouteSections()
 							.stream()
 							.map(routeSection -> {
-								routeSection
-										.determineRelevantSignalsOfSection();
 								return Integer.valueOf(routeSection
-										.getSectionRelevantSignals()
+										.getSectionControllableSignals()
 										.size()
-										+ section.getVorSignalOfSection()
-												.size());
+										+ section.getDistantSignals().size());
 							});
 				})
 				.max(Integer::compare);
@@ -139,10 +136,9 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 	private void transform(final TMFactory factory,
 			final SignalingSection signalingSection) {
 		final Signal startSignal = signalingSection.getStartSignal();
-		signalingSection.determinVorSignal();
 		final RowFactory rg = factory.newRowGroup(startSignal);
 		final List<Signal> vorSignalOfSection = signalingSection
-				.getVorSignalOfSection();
+				.getDistantSignals();
 		// Only add "Stop" entry row if signal is not fiktiv
 		if (startSignal.getSignalFiktiv() == null) {
 			final List<Signal> signalBlocks = new ArrayList<>();
@@ -161,9 +157,8 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 		abschnitte.sort(new SignalingRouteSectionComparator());
 
 		abschnitte.forEach(abschnitt -> {
-			abschnitt.determineRelevantSignalsOfSection();
 			final SortedSet<Signal> sectionRelevantSignals = abschnitt
-					.getSectionRelevantSignals();
+					.getSectionControllableSignals();
 			final List<Signal> signalBlocks = new ArrayList<>();
 
 			signalBlocks.addAll(vorSignalOfSection);
@@ -177,6 +172,7 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 			final List<Signal> signalingBlocks) {
 		final TableRow signalLabelRow = group.newTableRow();
 		final TableRow signalInfoRow = group.newTableRow();
+		// A: Signal Abschnitt
 		fill(signalLabelRow, getColumn(cols, SslsColumns.Signal_Abschnitt),
 				colAValue, v -> v);
 		fill(signalInfoRow, getColumn(cols, SslsColumns.Signal_Abschnitt),
@@ -191,7 +187,7 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 						s -> s.getBezeichnung()
 								.getBezeichnungTabelle()
 								.getWert());
-				// TODO
+				// TODO: fill the signal information
 				fill(signalInfoRow,
 						getColumn(cols,
 								SslsColumns.colPositionFromIntToString(m)),

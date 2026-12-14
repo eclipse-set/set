@@ -64,6 +64,11 @@ public class SslsColumns {
 	 */
 	public static final String Zs = "H";
 
+	/**
+	 * @param colPosition
+	 *            alphabet column position, start with A
+	 * @return the column position, start with A = 1
+	 */
 	public static int colPositionFromStringToInt(final String colPosition) {
 		int n = 0;
 		for (final char c : colPosition.toCharArray()) {
@@ -72,6 +77,11 @@ public class SslsColumns {
 		return n;
 	}
 
+	/**
+	 * @param position
+	 *            column position, start with 1 = A
+	 * @return the alphabet column position
+	 */
 	public static String colPositionFromIntToString(final int position) {
 		final StringBuilder stringBuilder = new StringBuilder();
 		int charIndex = position;
@@ -84,8 +94,12 @@ public class SslsColumns {
 	}
 
 	/**
+	 * Add the Signaling block (column B to G)
+	 * 
 	 * @param table
+	 *            the Ssls table
 	 * @param blockCount
+	 *            the Signaling block count
 	 */
 	public static void addNewSignalingInfoBlock(final Table table,
 			final int blockCount) {
