@@ -21,7 +21,6 @@ import org.eclipse.set.model.tablemodel.TablemodelFactory;
 public final class ColumnDescriptorModelBuilder {
 
 	private final Table table;
-	private GroupBuilder root;
 
 	/**
 	 * Creates a new builder.
@@ -263,8 +262,7 @@ public final class ColumnDescriptorModelBuilder {
 			columnDescriptor.setLabel(label);
 		}
 		table.getColumndescriptors().add(columnDescriptor);
-		root = new GroupBuilder(this, columnDescriptor);
-		return root;
+		return new GroupBuilder(this, columnDescriptor);
 	}
 
 }
