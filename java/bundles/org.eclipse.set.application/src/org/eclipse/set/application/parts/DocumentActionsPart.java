@@ -33,6 +33,7 @@ import org.eclipse.jface.resource.LocalResourceManager;
 import org.eclipse.set.application.Messages;
 import org.eclipse.set.basis.ActionProvider;
 import org.eclipse.set.basis.IModelSession;
+import org.eclipse.set.basis.constants.Events;
 import org.eclipse.set.basis.extensions.IModelSessionExtensions;
 import org.eclipse.set.basis.extensions.PartDescriptionExtensions;
 import org.eclipse.set.basis.part.PartDescription;
@@ -230,15 +231,7 @@ public class DocumentActionsPart implements ActionProvider {
 					checkEnableViewButtons(modelSession);
 					bar.setEnabled(true);
 				} else {
-					for (final Control item : bar.getChildren()) {
-						item.dispose();
-					}
-					for (final ExpandItem item : bar.getItems()) {
-						item.dispose();
-					}
-					index = 0;
-					viewButtons.clear();
-					idToButton.clear();
+					clearExpandItems();
 					bar.setEnabled(false);
 				}
 				return true;
@@ -423,5 +416,44 @@ public class DocumentActionsPart implements ActionProvider {
 						.reversed())
 				.forEach(this::createExpandItem);
 
+	}
+
+	private void clearExpandItems() {
+		for (final Control item : bar.getChildren()) {
+			item.dispose();
+		}
+		for (final ExpandItem item : bar.getItems()) {
+			item.dispose();
+		}
+		index = 0;
+		viewButtons.clear();
+		idToButton.clear();
+	}
+
+	@Inject
+	@org.eclipse.e4.core.di.annotations.Optional
+	private void subscribeDevelopmentModeChanged(
+			@SuppressWarnings("unused") @UIEventTopic(Events.DEVELOPMENT_MODE_CHANGED) final Event event) {
+		final IModelSession session = application.getContext()
+				.get(IModelSession.class);
+		if (session == null) {
+			return;
+		}
+
+		final Set<String> openGroups = Arrays.stream(bar.getItems())
+				.filter(ExpandItem::getExpanded)
+				.map(ExpandItem::getText)
+				.collect(Collectors.toSet());
+
+		clearExpandItems();
+		createExpandItems();
+
+		final ExpandItem[] items = bar.getItems();
+
+		for (final ExpandItem item : items) {
+			item.setExpanded(openGroups.contains(item.getText()));
+		}
+
+		highlightButtons();
 	}
 }
