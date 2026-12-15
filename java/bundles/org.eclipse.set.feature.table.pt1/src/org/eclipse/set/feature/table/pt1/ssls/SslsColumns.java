@@ -26,6 +26,7 @@ import org.eclipse.set.utils.table.GroupBuilder;
  */
 @SuppressWarnings("nls")
 public class SslsColumns {
+
 	/**
 	 * Ssls.Grundsatzangaben.Signalisierungsabschnitt
 	 */
@@ -63,6 +64,18 @@ public class SslsColumns {
 	 * Ssls.Grundsatzangaben.Art
 	 */
 	public static final String Zs = "H";
+
+	/**
+	 * The signaling block columns
+	 */
+	public static final List<String> SIGNALING_BLOCK_COLUMNS = List.of(
+			Schrim_System, //
+			Kern_Zusatzlicht, //
+			Geschwindigkeit_Anzeiger, //
+			Geschwindigkeit_VorAnzeiger, //
+			Richtung_Anzeiger, //
+			Richtung_VorAnzeiger, //
+			Zs);
 
 	/**
 	 * @param colPosition
@@ -103,15 +116,11 @@ public class SslsColumns {
 	 */
 	public static void addNewSignalingInfoBlock(final Table table,
 			final int blockCount) {
-		final List<String> infoBlockColumnsPosition = List.of(Schrim_System,
-				Kern_Zusatzlicht, Geschwindigkeit_Anzeiger,
-				Geschwindigkeit_VorAnzeiger, Richtung_Anzeiger,
-				Richtung_VorAnzeiger, Zs);
 		final List<ColumnDescriptor> infoBlockColumn = table
 				.getColumndescriptors()
 				.stream()
 				.filter(col -> col.getColumnPosition() != null
-						&& infoBlockColumnsPosition
+						&& SIGNALING_BLOCK_COLUMNS
 								.contains(col.getColumnPosition())
 						&& !col.isUnit())
 				.sorted((first, second) -> first.getColumnPosition()

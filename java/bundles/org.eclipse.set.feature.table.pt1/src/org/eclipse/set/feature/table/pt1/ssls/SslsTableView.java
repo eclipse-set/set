@@ -12,10 +12,17 @@ package org.eclipse.set.feature.table.pt1.ssls;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.eclipse.nebula.widgets.nattable.grid.layer.ColumnHeaderLayer;
+import org.eclipse.nebula.widgets.nattable.layer.LabelStack;
 import org.eclipse.nebula.widgets.nattable.layer.cell.DataCell;
+import org.eclipse.nebula.widgets.nattable.layer.cell.IConfigLabelAccumulator;
+import org.eclipse.nebula.widgets.nattable.selection.SelectionLayer;
 import org.eclipse.set.feature.table.ToolboxTableView;
+import org.eclipse.set.feature.table.abstracttableview.ColumnGroup4HeaderLayer;
+import org.eclipse.set.feature.table.abstracttableview.NatTableColumnGroupHelper;
 import org.eclipse.set.model.tablemodel.ColumnDescriptor;
 import org.eclipse.set.model.tablemodel.CompareStateCellContent;
 import org.eclipse.set.model.tablemodel.RowGroup;
@@ -168,9 +175,74 @@ public class SslsTableView extends ToolboxTableView {
 	}
 
 	@Override
+	protected void applyTheme(final ColumnDescriptor root) {
+		natTable.setTheme(new SslsThemeConfiguration(natTable,
+				tableLayers.columnHeaderDataLayer(),
+				tableLayers.bodyDataLayer(), tableLayers.gridLayer(), root,
+				tableLayers.bodyDataLayer(), bodyDataProvider,
+				getDialogService()));
+	}
+
+	@Override
 	protected TableModelInstanceBodyDataProvider getSpaningDataProvider() {
 		return new SslsBodyDataProvider(TableExtensions.getPropertyCount(table),
 				tableInstances);
+	}
 
+	@Override
+	protected ColumnGroup4HeaderLayer createGroupHeaderLayer(
+			final ColumnHeaderLayer columnHeaderLayer,
+			final ColumnDescriptor rootColumnDescriptor,
+			final SelectionLayer selectionLayer) {
+		final ColumnGroup4HeaderLayer group4HeaderLayer = super.createGroupHeaderLayer(
+				columnHeaderLayer, rootColumnDescriptor, selectionLayer);
+		final Set<String> signalingBlockColumnLabel = ColumnDescriptorExtensions
+				.getLeaves(rootColumnDescriptor)
+				.stream()
+				.map(ColumnDescriptor::getParent)
+				.filter(col -> col.getColumnPosition() != null
+						&& SslsColumns.SIGNALING_BLOCK_COLUMNS
+								.contains(col.getColumnPosition()))
+				.map(ColumnDescriptor::getLabel)
+				.collect(Collectors.toSet());
+
+		group4HeaderLayer.getColumnGroupHeaderLayer()
+				.setConfigLabelAccumulator(
+						(configLabels, columnPosition, rowPosition) -> {
+							final Object dataValue = group4HeaderLayer
+									.getColumnGroupHeaderLayer()
+									.getDataValueByPosition(columnPosition,
+											rowPosition);
+
+							if (dataValue != null
+									&& dataValue instanceof final String label
+									&& signalingBlockColumnLabel
+											.contains(label.replace(
+													NatTableColumnGroupHelper.ZERO_WIDTH_SPACE,
+													""))) { //$NON-NLS-1$
+								configLabels.addLabel(
+										SslsThemeConfiguration.NATTABLE_VERTICAL_CELL);
+							}
+						});
+		return group4HeaderLayer;
+	}
+
+	@Override
+	protected IConfigLabelAccumulator addTableCellLabelConfig() {
+		return (final LabelStack configLabels, final int columnPosition,
+				final int rowPosition) -> {
+			if (columnPosition == 0) {
+				configLabels.addLabel(
+						SslsThemeConfiguration.SSLS_FIRST_COLUMN_CELL);
+				return;
+			}
+			configLabels.addLabel(SslsThemeConfiguration.SSLS_TABLE_CELL);
+		};
+	}
+
+	@Override
+	protected void export() {
+		getDialogService().openInformation(getToolboxShell(), getViewTitle(),
+				"Aktuell kann Ssls Table nicht exportieren!"); //$NON-NLS-1$
 	}
 }

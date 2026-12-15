@@ -34,6 +34,7 @@ import org.eclipse.nebula.widgets.nattable.style.DisplayMode;
 public class ColumnGroup4HeaderLayer extends AbstractLayerTransform {
 
 	private final ColumnGroupGroupGroupHeaderLayer columnGroupGroupGroupHeaderLayer;
+
 	private final ColumnGroupGroupHeaderLayer columnGroupGroupHeaderLayer;
 	private final ColumnGroupHeaderLayer columnGroupHeaderLayer;
 	private final ColumnGroupModel model;
@@ -66,6 +67,27 @@ public class ColumnGroup4HeaderLayer extends AbstractLayerTransform {
 
 		addConfiguration(new DefaultColumnGroupHeaderLayerConfiguration(
 				columnGroupGroupGroupModel, true));
+	}
+
+	/**
+	 * @return the {@link ColumnGroupGroupGroupHeaderLayer}
+	 */
+	public ColumnGroupGroupGroupHeaderLayer getColumnGroupGroupGroupHeaderLayer() {
+		return columnGroupGroupGroupHeaderLayer;
+	}
+
+	/**
+	 * @return the {@link ColumnGroupHeaderLayer}
+	 */
+	public ColumnGroupGroupHeaderLayer getColumnGroupGroupHeaderLayer() {
+		return columnGroupGroupHeaderLayer;
+	}
+
+	/**
+	 * @return the {@link ColumnGroupHeaderLayer}
+	 */
+	public ColumnGroupHeaderLayer getColumnGroupHeaderLayer() {
+		return columnGroupHeaderLayer;
 	}
 
 	/**

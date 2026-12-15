@@ -227,7 +227,7 @@ public class SignalingSection {
 			distantSignalsOfSection.get().addAll(relevantDistantSignal);
 			distantSignalsOfSection.get()
 					.sort(signalBetweenComparator(topGraphService, startSignal,
-							SortDirectionEnum.ASC));
+							SortDirectionEnum.DESC));
 		}
 		return distantSignalsOfSection.get();
 	}

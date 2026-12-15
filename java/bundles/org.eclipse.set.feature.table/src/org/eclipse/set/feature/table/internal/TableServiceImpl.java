@@ -756,7 +756,6 @@ public final class TableServiceImpl implements TableService {
 					.isEmpty());
 		};
 		try {
-
 			transformToTable(t -> mainSessionTable[0] = t, tableInfo, tableType,
 					mainSession, operationalAreaIds, tableStatus);
 			storageFootnotes(ToolboxFileRole.SESSION, tableInfo,
@@ -764,8 +763,9 @@ public final class TableServiceImpl implements TableService {
 			// Update table status after transformed
 			updateTableStatusAfterTransformTable.accept(mainSessionTable[0]);
 			sortTable(mainSessionTable[0], tableInfo, tableType);
-			if (sessionService.getLoadedSession(
-					ToolboxFileRole.COMPARE_PLANNING) == null) {
+			if (sessionService
+					.getLoadedSession(ToolboxFileRole.COMPARE_PLANNING) == null
+					|| tableInfo.shortcut().equals("ssls")) {
 				tableStatus.setEmpty(
 						TableExtensions.isTableEmpty(mainSessionTable[0]));
 				return mainSessionTable[0];
