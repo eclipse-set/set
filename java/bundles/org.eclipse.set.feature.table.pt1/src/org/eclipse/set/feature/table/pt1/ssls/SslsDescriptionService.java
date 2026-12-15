@@ -21,8 +21,7 @@ import org.osgi.service.component.annotations.Reference;
  * 
  * @author truong
  */
-@Component(service = PartDescriptionService.class, property = {
-		"devMode=true" })
+@Component(service = PartDescriptionService.class)
 public class SslsDescriptionService
 		extends AbstractESTWSupplementTableDesciption {
 	@Reference
@@ -41,5 +40,10 @@ public class SslsDescriptionService
 	@Override
 	protected String getTableShortcut() {
 		return messages.ToolboxTableNameSslsShort;
+	}
+
+	@Override
+	public boolean isDevelopmentOnly() {
+		return true;
 	}
 }

@@ -11,9 +11,11 @@ package org.eclipse.set.core.partservice;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.runtime.Assert;
@@ -56,6 +58,7 @@ import org.eclipse.set.basis.viewgroups.ToolboxViewGroup;
 import org.eclipse.set.core.services.part.PartDescriptionService;
 import org.eclipse.set.core.services.part.ToolboxPartService;
 import org.eclipse.set.utils.BasePart;
+import org.eclipse.set.utils.ToolboxConfiguration;
 import org.eclipse.set.utils.events.NewActiveViewEvent;
 import org.eclipse.set.utils.events.ToolboxEvents;
 import org.eclipse.swt.widgets.Display;
@@ -149,6 +152,9 @@ public class ToolboxMultiPartServiceImpl implements ToolboxPartService {
 	EPartService partService;
 
 	Map<ToolboxViewGroup, List<PartDescription>> registeredDescriptions;
+
+	Set<String> developmentOnlyIds;
+
 	@Inject
 	UISynchronize sync;
 
@@ -157,6 +163,7 @@ public class ToolboxMultiPartServiceImpl implements ToolboxPartService {
 	 */
 	public ToolboxMultiPartServiceImpl() {
 		registeredDescriptions = Maps.newHashMap();
+		developmentOnlyIds = new HashSet<>();
 	}
 
 	@Override
@@ -183,6 +190,10 @@ public class ToolboxMultiPartServiceImpl implements ToolboxPartService {
 
 	@Override
 	public PartDescription getRegisteredDescription(final String partId) {
+		if (developmentOnlyIds.contains(partId)
+				&& !ToolboxConfiguration.isDevelopmentMode()) {
+			return null;
+		}
 		for (final List<PartDescription> descriptions : registeredDescriptions
 				.values()) {
 			for (final PartDescription description : descriptions) {
@@ -206,7 +217,11 @@ public class ToolboxMultiPartServiceImpl implements ToolboxPartService {
 		final List<PartDescription> descriptions = registeredDescriptions
 				.get(type);
 		if (descriptions != null) {
-			return descriptions;
+			return descriptions.stream()
+					.filter(description -> !developmentOnlyIds
+							.contains(description.getId())
+							|| ToolboxConfiguration.isDevelopmentMode())
+					.collect(Collectors.toList());
 		}
 		return Collections.emptyList();
 	}
@@ -563,6 +578,9 @@ public class ToolboxMultiPartServiceImpl implements ToolboxPartService {
 	void put(final PartDescriptionService descriptionService) {
 		final PartDescription description = createDescription(
 				descriptionService);
+		if (descriptionService.isDevelopmentOnly()) {
+			developmentOnlyIds.add(description.getId());
+		}
 		createAndPlacePart(description);
 	}
 
