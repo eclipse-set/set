@@ -30,14 +30,14 @@ import org.slf4j.LoggerFactory;
 public class TableModelInstanceBodyDataProvider
 		implements ISpanningDataProvider {
 
-	private static final Logger logger = LoggerFactory
+	protected static final Logger logger = LoggerFactory
 			.getLogger(TableModelInstanceBodyDataProvider.class);
 
-	private static final String NULL_VALUE = ""; //$NON-NLS-1$
+	protected static final String NULL_VALUE = ""; //$NON-NLS-1$
 	private static final String EXCULDE_FILTER_SIGN = "-"; //$NON-NLS-1$
 
 	private final List<TableRow> instances;
-	private List<TableRow> filteredInstances;
+	protected List<TableRow> filteredInstances;
 	private final int propertyCount;
 	private TableSpanUtils spanUtils;
 	private Map<Integer, Object> filters = new HashMap<>();

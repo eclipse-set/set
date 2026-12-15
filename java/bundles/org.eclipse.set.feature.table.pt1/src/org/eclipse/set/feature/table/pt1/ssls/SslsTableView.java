@@ -17,12 +17,16 @@ import java.util.stream.Collectors;
 import org.eclipse.nebula.widgets.nattable.layer.cell.DataCell;
 import org.eclipse.set.feature.table.ToolboxTableView;
 import org.eclipse.set.model.tablemodel.ColumnDescriptor;
+import org.eclipse.set.model.tablemodel.CompareStateCellContent;
 import org.eclipse.set.model.tablemodel.RowGroup;
+import org.eclipse.set.model.tablemodel.StringCellContent;
+import org.eclipse.set.model.tablemodel.TableCell;
 import org.eclipse.set.model.tablemodel.TableRow;
 import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
 import org.eclipse.set.model.tablemodel.extensions.RowGroupExtensions;
 import org.eclipse.set.model.tablemodel.extensions.TableExtensions;
 import org.eclipse.set.model.tablemodel.extensions.TableRowExtensions;
+import org.eclipse.set.ppmodel.extensions.EObjectExtensions;
 import org.eclipse.set.utils.table.TableModelInstanceBodyDataProvider;
 
 /**
@@ -64,6 +68,41 @@ public class SslsTableView extends ToolboxTableView {
 			final int rowSpan = getRowSpan(column, row);
 			return new DataCell(startColumnPosition, rowStartPosition,
 					spanColumn, rowSpan);
+		}
+
+		@Override
+		public Object getDataValue(final int columnIndex, final int rowIndex) {
+			final String value = EObjectExtensions
+					.getNullableObject(filteredInstances, rows -> {
+						final TableRow row = rows.get(rowIndex);
+						final TableCell tableCell = row.getCells()
+								.get(columnIndex);
+						if (tableCell
+								.getContent() instanceof final CompareStateCellContent compareCellContent
+								&& compareCellContent
+										.getNewValue() instanceof final StringCellContent stringContent) {
+							final String seperator = compareCellContent
+									.getSeparator() == null //
+											? stringContent
+													.getSeparator() == null //
+															? System.lineSeparator() //
+															: stringContent
+																	.getSeparator() //
+											: compareCellContent.getSeparator();
+							return stringContent.getValue()
+									.stream()
+									.collect(Collectors.joining(seperator));
+						}
+						return null;
+					})
+					.orElse(null);
+			if (value == null) {
+				logger.debug("column={} row={} is empty", //$NON-NLS-1$
+						Integer.valueOf(columnIndex),
+						Integer.valueOf(rowIndex));
+				return NULL_VALUE;
+			}
+			return value;
 		}
 
 		@SuppressWarnings("boxing")
