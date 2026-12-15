@@ -30,7 +30,6 @@ import org.eclipse.set.ppmodel.extensions.utils.TableNameInfo;
 import org.eclipse.set.services.table.TableDiffService;
 import org.eclipse.set.services.table.TableDiffService.TableCompareType;
 import org.eclipse.set.services.table.TableService;
-import org.eclipse.set.utils.ToolboxConfiguration;
 import org.eclipse.set.utils.events.TableDataChangeEvent;
 import org.eclipse.set.utils.table.Pt1TableChangeProperties;
 import org.eclipse.set.utils.table.TableInfo;
@@ -55,7 +54,9 @@ import org.osgi.service.event.EventHandler;
 				EventConstants.EVENT_TOPIC + "=" + Events.MODEL_CHANGED,
 				EventConstants.EVENT_TOPIC + "=" + Events.COMPARE_MODEL_LOADED,
 				EventConstants.EVENT_TOPIC + "=" + Events.CLOSE_SESSION,
-				EventConstants.EVENT_TOPIC + "=" + TableDataChangeEvent.TOPIC })
+				EventConstants.EVENT_TOPIC + "=" + TableDataChangeEvent.TOPIC,
+				EventConstants.EVENT_TOPIC + "="
+						+ Events.DEVELOPMENT_MODE_CHANGED })
 public class TableServiceContextFunction extends ContextFunction
 		implements EventHandler {
 
@@ -111,10 +112,6 @@ public class TableServiceContextFunction extends ContextFunction
 			throws IllegalAccessException {
 		final TableInfo tableInfo = getTableInfo(properties,
 				service.getTableNameInfo());
-		if (tableInfo.isDevMode()
-				&& !ToolboxConfiguration.isDevelopmentMode()) {
-			return;
-		}
 		if (tableService != null) {
 			tableService.addModelService(service, properties);
 		} else {
@@ -138,10 +135,6 @@ public class TableServiceContextFunction extends ContextFunction
 			throws IllegalAccessException {
 		final TableInfo tableInfo = getTableInfo(properties,
 				service.getTableNameInfo());
-		if (tableInfo.isDevMode()
-				&& !ToolboxConfiguration.isDevelopmentMode()) {
-			return;
-		}
 		if (tableService != null) {
 			tableService.removeModelService(properties, service);
 		} else {
@@ -213,7 +206,8 @@ public class TableServiceContextFunction extends ContextFunction
 			return;
 		}
 
-		if (event.getTopic().equals(Events.MODEL_CHANGED)) {
+		if (event.getTopic().equals(Events.MODEL_CHANGED)
+				|| event.getTopic().equals(Events.DEVELOPMENT_MODE_CHANGED)) {
 			tableService.clearInstance();
 		}
 
