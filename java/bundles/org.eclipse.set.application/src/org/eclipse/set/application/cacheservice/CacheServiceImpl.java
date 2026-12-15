@@ -39,8 +39,10 @@ import org.osgi.service.event.EventHandler;
  * @author Schaefer
  */
 @Component(property = { EventConstants.EVENT_TOPIC + "=" + Events.MODEL_CHANGED,
-		EventConstants.EVENT_TOPIC + "=" + Events.CLOSE_SESSION }, service = {
-				EventHandler.class, CacheService.class })
+		EventConstants.EVENT_TOPIC + "=" + Events.CLOSE_SESSION,
+		EventConstants.EVENT_TOPIC + "="
+				+ Events.DEVELOPMENT_MODE_CHANGED }, service = {
+						EventHandler.class, CacheService.class })
 public class CacheServiceImpl implements CacheService, EventHandler {
 	@Reference
 	SessionService sessionService;
@@ -94,6 +96,11 @@ public class CacheServiceImpl implements CacheService, EventHandler {
 			final ToolboxFileRole role = (ToolboxFileRole) event
 					.getProperty(IEventBroker.DATA);
 			invalidate(role);
+			return;
+		}
+
+		if (event.getTopic().equals(Events.DEVELOPMENT_MODE_CHANGED)) {
+			invalidate(ToolboxFileRole.SESSION);
 			return;
 		}
 
