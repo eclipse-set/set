@@ -797,6 +797,17 @@ public class TablemodelPackageImpl extends EPackageImpl
 	 * @generated
 	 */
 	@Override
+	public EAttribute getMultiColorContent_FormatPlaceHolder() {
+		return (EAttribute) multiColorContentEClass.getEStructuralFeatures()
+				.get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @generated
+	 */
+	@Override
 	public EClass getFootnoteContainer() {
 		return footnoteContainerEClass;
 	}
@@ -1123,6 +1134,8 @@ public class TablemodelPackageImpl extends EPackageImpl
 				MULTI_COLOR_CONTENT__STRING_FORMAT);
 		createEAttribute(multiColorContentEClass,
 				MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR);
+		createEAttribute(multiColorContentEClass,
+				MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER);
 
 		footnoteContainerEClass = createEClass(FOOTNOTE_CONTAINER);
 
@@ -1399,6 +1412,11 @@ public class TablemodelPackageImpl extends EPackageImpl
 				IS_ORDERED);
 		initEAttribute(getMultiColorContent_DisableMultiColor(),
 				theXMLTypePackage.getBoolean(), "disableMultiColor", null, 0, 1,
+				MultiColorContent.class, !IS_TRANSIENT, !IS_VOLATILE,
+				IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED,
+				IS_ORDERED);
+		initEAttribute(getMultiColorContent_FormatPlaceHolder(),
+				ecorePackage.getEString(), "formatPlaceHolder", "", 0, 1,
 				MultiColorContent.class, !IS_TRANSIENT, !IS_VOLATILE,
 				IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED,
 				IS_ORDERED);

@@ -64,6 +64,7 @@ public class MultiColorContentItemProvider extends ItemProviderAdapter
 			addMultiColorValuePropertyDescriptor(object);
 			addStringFormatPropertyDescriptor(object);
 			addDisableMultiColorPropertyDescriptor(object);
+			addFormatPlaceHolderPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -129,6 +130,26 @@ public class MultiColorContentItemProvider extends ItemProviderAdapter
 	}
 
 	/**
+	 * This adds a property descriptor for the Format Place Holder feature. <!--
+	 * begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @generated
+	 */
+	protected void addFormatPlaceHolderPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add(createItemPropertyDescriptor(
+				((ComposeableAdapterFactory) adapterFactory)
+						.getRootAdapterFactory(),
+				getResourceLocator(),
+				getString("_UI_MultiColorContent_formatPlaceHolder_feature"),
+				getString("_UI_PropertyDescriptor_description",
+						"_UI_MultiColorContent_formatPlaceHolder_feature",
+						"_UI_MultiColorContent_type"),
+				TablemodelPackage.Literals.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER,
+				true, false, false, ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				null, null));
+	}
+
+	/**
 	 * This returns MultiColorContent.gif. <!-- begin-user-doc --> <!--
 	 * end-user-doc -->
 	 * 
@@ -170,6 +191,7 @@ public class MultiColorContentItemProvider extends ItemProviderAdapter
 			case TablemodelPackage.MULTI_COLOR_CONTENT__MULTI_COLOR_VALUE:
 			case TablemodelPackage.MULTI_COLOR_CONTENT__STRING_FORMAT:
 			case TablemodelPackage.MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR:
+			case TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER:
 				fireNotifyChanged(new ViewerNotification(notification,
 						notification.getNotifier(), false, true));
 				return;

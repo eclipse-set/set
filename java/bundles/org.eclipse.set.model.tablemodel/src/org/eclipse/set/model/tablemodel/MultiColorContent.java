@@ -24,6 +24,8 @@ import org.eclipse.emf.ecore.EObject;
  * <em>String Format</em>}</li>
  * <li>{@link org.eclipse.set.model.tablemodel.MultiColorContent#isDisableMultiColor
  * <em>Disable Multi Color</em>}</li>
+ * <li>{@link org.eclipse.set.model.tablemodel.MultiColorContent#getFormatPlaceHolder
+ * <em>Format Place Holder</em>}</li>
  * </ul>
  *
  * @see org.eclipse.set.model.tablemodel.TablemodelPackage#getMultiColorContent()
@@ -105,5 +107,31 @@ public interface MultiColorContent extends EObject {
 	 * @generated
 	 */
 	void setDisableMultiColor(boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Format Place Holder</b></em>' attribute.
+	 * The default value is <code>""</code>. <!-- begin-user-doc --> <!--
+	 * end-user-doc -->
+	 * 
+	 * @return the value of the '<em>Format Place Holder</em>' attribute.
+	 * @see #setFormatPlaceHolder(String)
+	 * @see org.eclipse.set.model.tablemodel.TablemodelPackage#getMultiColorContent_FormatPlaceHolder()
+	 * @model default=""
+	 * @generated
+	 */
+	String getFormatPlaceHolder();
+
+	/**
+	 * Sets the value of the
+	 * '{@link org.eclipse.set.model.tablemodel.MultiColorContent#getFormatPlaceHolder
+	 * <em>Format Place Holder</em>}' attribute. <!-- begin-user-doc --> <!--
+	 * end-user-doc -->
+	 * 
+	 * @param value
+	 *            the new value of the '<em>Format Place Holder</em>' attribute.
+	 * @see #getFormatPlaceHolder()
+	 * @generated
+	 */
+	void setFormatPlaceHolder(String value);
 
 } // MultiColorContent

@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -49,6 +51,7 @@ import org.apache.xmlbeans.XmlObject;
 import org.eclipse.core.runtime.Assert;
 import org.eclipse.set.basis.FreeFieldInfo;
 import org.eclipse.set.basis.OverwriteHandling;
+import org.eclipse.set.basis.Pair;
 import org.eclipse.set.basis.ToolboxPaths;
 import org.eclipse.set.basis.ToolboxPaths.ExportPathExtension;
 import org.eclipse.set.basis.constants.ExportType;
@@ -62,6 +65,7 @@ import org.eclipse.set.model.tablemodel.CompareStateCellContent;
 import org.eclipse.set.model.tablemodel.CompareTableCellContent;
 import org.eclipse.set.model.tablemodel.CompareTableFootnoteContainer;
 import org.eclipse.set.model.tablemodel.FootnoteContainer;
+import org.eclipse.set.model.tablemodel.MultiColorCellContent;
 import org.eclipse.set.model.tablemodel.PlanCompareRow;
 import org.eclipse.set.model.tablemodel.PlanCompareRowType;
 import org.eclipse.set.model.tablemodel.SimpleFootnoteContainer;
@@ -75,6 +79,7 @@ import org.eclipse.set.model.tablemodel.extensions.TableExtensions;
 import org.eclipse.set.model.tablemodel.extensions.TableExtensions.FootnoteInfo;
 import org.eclipse.set.model.titlebox.Titlebox;
 import org.eclipse.set.services.export.TableExport;
+import org.eclipse.set.utils.table.TableInfo;
 import org.eclipse.set.utils.table.TableSpanUtils;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTBorder;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTBorderPr;
@@ -133,20 +138,16 @@ public class ExcelExportBuilder implements TableExport {
 	@Override
 	public void export(final Map<TableType, Table> tables,
 			final ExportType exportType, final Titlebox titlebox,
-			final FreeFieldInfo freeFieldInfo, final String shortcut,
+			final FreeFieldInfo freeFieldInfo, final TableInfo tableInfo,
 			final String outputDir, final ToolboxPaths toolboxPaths,
 			final TableType tableType,
 			final OverwriteHandling overwriteHandling)
 			throws FileExportException {
-
-		// IMPROVE: this is only a temporary situation for the table
-		// Sskp_dm
-		final String tableShortcut = shortcut.equals("sskp_dm") ? "sskp" //$NON-NLS-1$//$NON-NLS-2$
-				: shortcut;
-		final Path outputPath = toolboxPaths.getTableExportPath(shortcut,
+		final Path outputPath = toolboxPaths.getTableExportPath(
+				tableInfo.shortcut(), tableInfo.getOperationalAreaType(),
 				Paths.get(outputDir), exportType,
 				ExportPathExtension.TABLE_XLSX_EXPORT_EXTENSION);
-		export(tables, exportType, titlebox, freeFieldInfo, tableShortcut,
+		export(tables, exportType, titlebox, freeFieldInfo, tableInfo,
 				tableType, outputPath, overwriteHandling);
 
 	}
@@ -154,7 +155,7 @@ public class ExcelExportBuilder implements TableExport {
 	@Override
 	public void export(final Map<TableType, Table> tables,
 			final ExportType exportType, final Titlebox titleBox,
-			final FreeFieldInfo freeFieldInfo, final String shortcut,
+			final FreeFieldInfo freeFieldInfo, final TableInfo tableInfo,
 			final TableType tableType, final Path outputPath,
 			final OverwriteHandling overwriteHandling)
 			throws FileExportException {
@@ -163,8 +164,9 @@ public class ExcelExportBuilder implements TableExport {
 				.isInlineFootnote(table);
 		// IMPROVE: this is only a temporary situation for the table
 		// Sskp_dm
-		final String tableShortcut = shortcut.equals("sskp_dm") ? "sskp" //$NON-NLS-1$//$NON-NLS-2$
-				: shortcut;
+		final String tableShortcut = tableInfo.shortcut().equals("sskp_dm") //$NON-NLS-1$
+				? "sskp" //$NON-NLS-1$
+				: tableInfo.shortcut();
 		final Path templatePath = Paths.get(TEMPLATE_DIR,
 				tableShortcut + "_vorlage.xlsx"); //$NON-NLS-1$
 		try (final FileInputStream inputStream = new FileInputStream(
@@ -178,8 +180,16 @@ public class ExcelExportBuilder implements TableExport {
 			createCellOldValueFont(workbook);
 			// es gibt nur einen
 			final XSSFSheet sheet = workbook.getSheetAt(0);
-			workbook.setSheetName(0, shortcut.substring(0, 1).toUpperCase()
-					+ shortcut.substring(1));
+			final String sheetName = tableShortcut.substring(0, 1).toUpperCase()
+					+ tableShortcut.substring(1);
+			if (tableType != TableType.DIFF && tableType != TableType.SINGLE) {
+				workbook.setSheetName(0, String.format("%s_%s", sheetName, //$NON-NLS-1$
+						enumTranslationService.translate(tableType)
+								.getPresentation()));
+			} else {
+				workbook.setSheetName(0, sheetName);
+			}
+
 			defaultCellStyleByColumn = getDefaultCellStyles(workbook, sheet);
 			// dummy-Header erzeugen für die Transformation
 			final String[] headers = getColumnHeaders(sheet);
@@ -351,6 +361,8 @@ public class ExcelExportBuilder implements TableExport {
 					compareTableContent.getMainPlanCellContent());
 			case final CompareStateCellContent compareStateContent -> createRichTextCell(
 					compareStateContent);
+			case final MultiColorCellContent multiColorCellContent -> createRichTextCell(
+					multiColorCellContent);
 			default -> throw new IllegalArgumentException(
 					"Unexpected value: " + content);
 		};
@@ -384,6 +396,58 @@ public class ExcelExportBuilder implements TableExport {
 		}
 
 		return richtText;
+	}
+
+	private static XSSFRichTextString createRichTextCell(
+			final MultiColorCellContent multiColorCellContent) {
+		final XSSFRichTextString result = new XSSFRichTextString();
+		multiColorCellContent.getValue()
+				.stream()
+				.filter(content -> content.getMultiColorValue() != null
+						&& !content.getMultiColorValue().isEmpty())
+				.map(content -> {
+					if (content.getMultiColorValue() == null
+							|| content.getMultiColorValue().isEmpty()) {
+						return new Pair<>(null, content.getStringFormat());
+					}
+					if (content.isDisableMultiColor()) {
+						return new Pair<>(null,
+								content.getStringFormat()
+										.replace(content.getFormatPlaceHolder(),
+												content.getMultiColorValue()));
+					}
+					return new Pair<>(content.getMultiColorValue(), content
+							.getStringFormat()
+							.replace(content.getFormatPlaceHolder(),
+									content.getMultiColorValue()
+											+ content.getMultiColorValue()));
+				})
+				.forEach(pair -> {
+					result.append(pair.getSecond() + System.lineSeparator());
+					if (pair.getFirst() != null) {
+						final List<Integer> multiColorValueIndexes = Pattern
+								.compile(pair.getFirst().toString()
+										+ pair.getFirst().toString())
+								.matcher(pair.getSecond())
+								.results()
+								.map(MatchResult::start)
+								.toList();
+						final int multiColorValueLenght = pair.getFirst()
+								.toString()
+								.length();
+						multiColorValueIndexes.forEach(index -> {
+							result.applyFont(index.intValue(),
+									index.intValue() + multiColorValueLenght,
+									cellOldValueFont);
+							result.applyFont(
+									index.intValue() + multiColorValueLenght,
+									index.intValue()
+											+ 2 * multiColorValueLenght,
+									cellNewValueFont);
+						});
+					}
+				});
+		return result;
 	}
 
 	private static XSSFCellStyle getCompareTableCellStyle(

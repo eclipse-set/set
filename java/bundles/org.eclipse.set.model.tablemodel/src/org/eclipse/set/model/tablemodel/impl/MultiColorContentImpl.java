@@ -31,6 +31,8 @@ import org.eclipse.set.model.tablemodel.TablemodelPackage;
  * <em>String Format</em>}</li>
  * <li>{@link org.eclipse.set.model.tablemodel.impl.MultiColorContentImpl#isDisableMultiColor
  * <em>Disable Multi Color</em>}</li>
+ * <li>{@link org.eclipse.set.model.tablemodel.impl.MultiColorContentImpl#getFormatPlaceHolder
+ * <em>Format Place Holder</em>}</li>
  * </ul>
  *
  * @generated
@@ -96,6 +98,26 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 	 * @ordered
 	 */
 	protected boolean disableMultiColor = DISABLE_MULTI_COLOR_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getFormatPlaceHolder() <em>Format Place
+	 * Holder</em>}' attribute. <!-- begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @see #getFormatPlaceHolder()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String FORMAT_PLACE_HOLDER_EDEFAULT = "";
+
+	/**
+	 * The cached value of the '{@link #getFormatPlaceHolder() <em>Format Place
+	 * Holder</em>}' attribute. <!-- begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @see #getFormatPlaceHolder()
+	 * @generated
+	 * @ordered
+	 */
+	protected String formatPlaceHolder = FORMAT_PLACE_HOLDER_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc --> <!-- end-user-doc -->
@@ -197,6 +219,31 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 	 * @generated
 	 */
 	@Override
+	public String getFormatPlaceHolder() {
+		return formatPlaceHolder;
+	}
+
+	/**
+	 * <!-- begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @generated
+	 */
+	@Override
+	public void setFormatPlaceHolder(String newFormatPlaceHolder) {
+		String oldFormatPlaceHolder = formatPlaceHolder;
+		formatPlaceHolder = newFormatPlaceHolder;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET,
+					TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER,
+					oldFormatPlaceHolder, formatPlaceHolder));
+	}
+
+	/**
+	 * <!-- begin-user-doc --> <!-- end-user-doc -->
+	 * 
+	 * @generated
+	 */
+	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
 			case TablemodelPackage.MULTI_COLOR_CONTENT__MULTI_COLOR_VALUE:
@@ -205,6 +252,8 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 				return getStringFormat();
 			case TablemodelPackage.MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR:
 				return isDisableMultiColor();
+			case TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER:
+				return getFormatPlaceHolder();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -225,6 +274,9 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 				return;
 			case TablemodelPackage.MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR:
 				setDisableMultiColor((Boolean) newValue);
+				return;
+			case TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER:
+				setFormatPlaceHolder((String) newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -247,6 +299,9 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 			case TablemodelPackage.MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR:
 				setDisableMultiColor(DISABLE_MULTI_COLOR_EDEFAULT);
 				return;
+			case TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER:
+				setFormatPlaceHolder(FORMAT_PLACE_HOLDER_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -268,6 +323,11 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 						: !STRING_FORMAT_EDEFAULT.equals(stringFormat);
 			case TablemodelPackage.MULTI_COLOR_CONTENT__DISABLE_MULTI_COLOR:
 				return disableMultiColor != DISABLE_MULTI_COLOR_EDEFAULT;
+			case TablemodelPackage.MULTI_COLOR_CONTENT__FORMAT_PLACE_HOLDER:
+				return FORMAT_PLACE_HOLDER_EDEFAULT == null
+						? formatPlaceHolder != null
+						: !FORMAT_PLACE_HOLDER_EDEFAULT
+								.equals(formatPlaceHolder);
 		}
 		return super.eIsSet(featureID);
 	}
@@ -289,6 +349,8 @@ public class MultiColorContentImpl extends MinimalEObjectImpl.Container
 		result.append(stringFormat);
 		result.append(", disableMultiColor: ");
 		result.append(disableMultiColor);
+		result.append(", formatPlaceHolder: ");
+		result.append(formatPlaceHolder);
 		result.append(')');
 		return result.toString();
 	}
