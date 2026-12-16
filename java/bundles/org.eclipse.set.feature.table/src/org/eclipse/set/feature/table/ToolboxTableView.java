@@ -143,12 +143,19 @@ import jakarta.inject.Inject;
  */
 public class ToolboxTableView extends BasePart {
 
+	protected record TableLayers(BodyLayerStack bodyLayerStack,
+			SpanningDataLayer bodyDataLayer, DataLayer columnHeaderDataLayer,
+			ILayer headerLayer, RowHeaderLayer rowHeaderLayer,
+			GridLayer gridLayer) {
+		public SelectionLayer selectionLayer() {
+			return bodyLayerStack.getSelectionLayer();
+		}
+	}
+
 	protected static final int DEBUG_WIDTH_CORRECTION = 0;
 
 	static final Logger logger = LoggerFactory
 			.getLogger(ToolboxTableView.class);
-
-	private BodyLayerStack bodyLayerStack;
 
 	@Inject
 	private TableCompileService compileService;
@@ -157,7 +164,9 @@ public class ToolboxTableView extends BasePart {
 	private ExportService exportService;
 	protected NatTable natTable;
 
-	private final List<TableRow> tableInstances = Lists.newLinkedList();
+	protected TableLayers tableLayers;
+
+	protected final List<TableRow> tableInstances = Lists.newLinkedList();
 
 	private ToolboxEventHandler<JumpToTableEvent> tableSelectRowHandler;
 	private ToolboxEventHandler<TableDataChangeEvent> tableDataChangeHandler;
@@ -171,7 +180,7 @@ public class ToolboxTableView extends BasePart {
 	@Inject
 	UISynchronize sync;
 
-	Table table;
+	protected Table table;
 
 	@Inject
 	protected TableService tableService;
@@ -194,7 +203,7 @@ public class ToolboxTableView extends BasePart {
 	@Inject
 	MessagesWrapper wrapper;
 
-	private TableModelInstanceBodyDataProvider bodyDataProvider;
+	protected TableModelInstanceBodyDataProvider bodyDataProvider;
 
 	private EventHandler secondaryPlanningLoadedHandler;
 	protected TableInfo tableInfo;
@@ -366,7 +375,8 @@ public class ToolboxTableView extends BasePart {
 		}
 
 		// Select the row
-		bodyLayerStack.getSelectionLayer().selectRow(0, rowIndex, false, false);
+		tableLayers.bodyLayerStack.getSelectionLayer()
+				.selectRow(0, rowIndex, false, false);
 		scrollToPositionRequested = rowIndex;
 	}
 
@@ -451,13 +461,12 @@ public class ToolboxTableView extends BasePart {
 		// the abstract constructor is called before the subclass constructor
 		// is called
 		Assert.isNotNull(tableInstances);
-		bodyDataProvider = new TableModelInstanceBodyDataProvider(
-				TableExtensions.getPropertyCount(table), tableInstances);
+		bodyDataProvider = getSpaningDataProvider();
 
 		final SpanningDataLayer bodyDataLayer = new SpanningDataLayer(
 				bodyDataProvider);
 
-		bodyLayerStack = new BodyLayerStack(bodyDataLayer);
+		final BodyLayerStack bodyLayerStack = new BodyLayerStack(bodyDataLayer);
 
 		bodyLayerStack.freezeColumns(tableService.getFixedColumns(tableInfo));
 
@@ -479,8 +488,9 @@ public class ToolboxTableView extends BasePart {
 		// present, only tables with 1, 2, or 4 levels are supported.
 		ILayer headerLayer = anyMatch
 				? createGroupHeaderLayer(columnHeaderLayer,
-						rootColumnDescriptor)
-				: createHeaderLayer(columnHeaderLayer, rootColumnDescriptor);
+						rootColumnDescriptor, selectionLayer)
+				: createHeaderLayer(columnHeaderLayer, rootColumnDescriptor,
+						selectionLayer);
 		final IDataProvider rowHeaderDataProvider = new DefaultRowHeaderDataProvider(
 				bodyDataProvider);
 		final DataLayer rowHeaderDataLayer = new DataLayer(
@@ -506,37 +516,14 @@ public class ToolboxTableView extends BasePart {
 		// gridlayer
 		final GridLayer gridLayer = new GridLayer(bodyLayerStack, headerLayer,
 				rowHeaderLayer, cornerLayer);
+		tableLayers = new TableLayers(bodyLayerStack, bodyDataLayer,
+				columnHeaderDataLayer, headerLayer, rowHeaderLayer, gridLayer);
 		natTable = new NatTable(parent, gridLayer, false);
 		GridDataFactory.fillDefaults()
 				.grab(true, true)
 				.minSize(-1, 500)
 				.applyTo(natTable);
-
-		addMenuItems();
-		bodyLayerStack.addSearchConfiguration(natTable.getConfigRegistry(),
-				cell -> {
-					final DataCell cellByPosition = bodyDataProvider
-							.getCellByPosition(cell.getColumnPosition(),
-									cell.getRowPosition());
-					return TableRowExtensions.getPlainStringValue(
-							tableInstances.get(cellByPosition.getRowPosition()),
-							cellByPosition.getColumnPosition());
-				});
-		natTable.addConfiguration(tableMenuService
-				.createMenuConfiguration(natTable, selectionLayer));
-		natTable.configure();
-		// set style
-		natTable.setTheme(new ToolboxTableModelThemeConfiguration(natTable,
-				columnHeaderDataLayer, bodyDataLayer, gridLayer,
-				rootColumnDescriptor, bodyLayerStack, bodyDataProvider,
-				getDialogService()));
-		bodyLayerStack.setConfigLabelAccumulator(addTableCellLabelConfig());
-		selectionLayer.setConfigLabelAccumulator((final LabelStack configLabels,
-				final int columnPosition,
-				final int rowPosition) -> configLabels.addLabel(
-						ToolboxConstants.SEARCH_CELL_DISPLAY_CONVERTER));
-
-		bodyLayerStack.getSelectionLayer().clear();
+		configureNatTable(rootColumnDescriptor);
 
 		// display footnotes
 		tableFooting = new ToolboxTableFootnoteView(parent);
@@ -577,6 +564,47 @@ public class ToolboxTableView extends BasePart {
 		updateButtons();
 	}
 
+	protected void configureNatTable(final ColumnDescriptor root) {
+		final SelectionLayer selectionLayer = tableLayers.selectionLayer();
+		addMenuItems();
+		configureSearch();
+		natTable.addConfiguration(tableMenuService
+				.createMenuConfiguration(natTable, selectionLayer));
+		natTable.configure();
+		applyTheme(root);
+		configureLabels(selectionLayer);
+		selectionLayer.clear();
+	}
+
+	protected void configureSearch() {
+		tableLayers.bodyLayerStack
+				.addSearchConfiguration(natTable.getConfigRegistry(), cell -> {
+					final DataCell cellByPosition = bodyDataProvider
+							.getCellByPosition(cell.getColumnPosition(),
+									cell.getRowPosition());
+					return TableRowExtensions.getPlainStringValue(
+							tableInstances.get(cellByPosition.getRowPosition()),
+							cellByPosition.getColumnPosition());
+				});
+	}
+
+	protected void applyTheme(final ColumnDescriptor root) {
+		natTable.setTheme(new ToolboxTableModelThemeConfiguration(natTable,
+				tableLayers.columnHeaderDataLayer, tableLayers.bodyDataLayer,
+				tableLayers.gridLayer, root, tableLayers.bodyLayerStack,
+				bodyDataProvider, getDialogService()));
+
+	}
+
+	protected void configureLabels(final SelectionLayer selectionLayer) {
+		tableLayers.bodyLayerStack
+				.setConfigLabelAccumulator(addTableCellLabelConfig());
+		selectionLayer.setConfigLabelAccumulator((final LabelStack configLabels,
+				final int columnPosition,
+				final int rowPosition) -> configLabels.addLabel(
+						ToolboxConstants.SEARCH_CELL_DISPLAY_CONVERTER));
+	}
+
 	class FilterStrategy<T> implements IFilterStrategy<T> {
 
 		private final TableModelInstanceBodyDataProvider tableDataProvider;
@@ -595,12 +623,12 @@ public class ToolboxTableView extends BasePart {
 
 	}
 
-	private IConfigLabelAccumulator addTableCellLabelConfig() {
+	protected IConfigLabelAccumulator addTableCellLabelConfig() {
 		return (final LabelStack configLabels, final int columnPosition,
 				final int rowPosition) -> {
-			final int rowIndexByPosition = bodyLayerStack
+			final int rowIndexByPosition = tableLayers.bodyLayerStack
 					.getRowIndexByPosition(rowPosition);
-			final int columnIndexByPosition = bodyLayerStack
+			final int columnIndexByPosition = tableLayers.bodyLayerStack
 					.getColumnIndexByPosition(columnPosition);
 			final TableRow tableRow = tableInstances.get(rowIndexByPosition);
 
@@ -668,15 +696,15 @@ public class ToolboxTableView extends BasePart {
 	}
 
 	private ILayer createHeaderLayer(final ColumnHeaderLayer columnHeaderLayer,
-			final ColumnDescriptor rootColumnDescriptor) {
+			final ColumnDescriptor rootColumnDescriptor,
+			final SelectionLayer selectionLayer) {
 		final boolean existUnitRow = ColumnDescriptorExtensions
 				.getLeaves(rootColumnDescriptor)
 				.stream()
 				.anyMatch(ColumnDescriptor::isUnit);
 		final ColumnGroupModel columnGroupModel = new ColumnGroupModel();
 		final ColumnGroupHeaderLayer columnGroupHeaderLayer = new ColumnGroupHeaderLayer(
-				columnHeaderLayer, bodyLayerStack.getSelectionLayer(),
-				columnGroupModel);
+				columnHeaderLayer, selectionLayer, columnGroupModel);
 		if (existUnitRow) {
 			NatTableColumnGroupHelper.addGroups(rootColumnDescriptor,
 					columnGroupHeaderLayer);
@@ -705,12 +733,12 @@ public class ToolboxTableView extends BasePart {
 
 	protected ColumnGroup4HeaderLayer createGroupHeaderLayer(
 			final ColumnHeaderLayer columnHeaderLayer,
-			final ColumnDescriptor rootColumnDescriptor) {
+			final ColumnDescriptor rootColumnDescriptor,
+			final SelectionLayer selectionLayer) {
 		// column groups
 		final ColumnGroupModel columnGroupModel = new ColumnGroupModel();
 		final ColumnGroupHeaderLayer columnGroupHeaderLayer = new ColumnGroupHeaderLayer(
-				columnHeaderLayer, bodyLayerStack.getSelectionLayer(),
-				columnGroupModel);
+				columnHeaderLayer, selectionLayer, columnGroupModel);
 		NatTableColumnGroupHelper.addGroups(rootColumnDescriptor,
 				columnGroupHeaderLayer);
 		columnGroupHeaderLayer.addConfiguration(
@@ -719,7 +747,6 @@ public class ToolboxTableView extends BasePart {
 		columnGroupHeaderLayer
 				.setRowHeight(toPixel((float) ColumnDescriptorExtensions
 						.getGroupRowHeight(rootColumnDescriptor)));
-
 		// column group groups
 		final ColumnGroupModel columnGroupGroupModel = new ColumnGroupModel();
 		final ColumnGroupGroupHeaderLayer columnGroupGroupHeaderLayer = new ColumnGroupGroupHeaderLayer(
@@ -737,7 +764,7 @@ public class ToolboxTableView extends BasePart {
 		final ColumnGroupModel columnGroupGroupGroupModel = new ColumnGroupModel();
 		final ColumnGroupGroupGroupHeaderLayer columnGroupGroupGroupHeaderLayer = new ColumnGroupGroupGroupHeaderLayer(
 				columnGroupGroupHeaderLayer, columnGroupHeaderLayer,
-				bodyLayerStack.getSelectionLayer(), columnGroupGroupGroupModel);
+				selectionLayer, columnGroupGroupGroupModel);
 		NatTableColumnGroupHelper.addGroupGroupGroups(rootColumnDescriptor,
 				columnGroupGroupGroupHeaderLayer);
 		columnGroupGroupGroupHeaderLayer
@@ -748,8 +775,7 @@ public class ToolboxTableView extends BasePart {
 		final ColumnGroupModel columnGroup4Model = new ColumnGroupModel();
 		final ColumnGroup4HeaderLayer columnGroup4HeaderLayer = new ColumnGroup4HeaderLayer(
 				columnGroupGroupGroupHeaderLayer, columnGroupGroupHeaderLayer,
-				columnGroupHeaderLayer, bodyLayerStack.getSelectionLayer(),
-				columnGroup4Model);
+				columnGroupHeaderLayer, selectionLayer, columnGroup4Model);
 		NatTableColumnGroupHelper.addColumnNumbers(rootColumnDescriptor,
 				columnGroup4HeaderLayer);
 		columnGroup4HeaderLayer
@@ -776,7 +802,7 @@ public class ToolboxTableView extends BasePart {
 		outdatedUpdate();
 	}
 
-	void export() {
+	protected void export() {
 		final List<Thread> transformatorThreads = ThreadUtils.getAllThreads()
 				.stream()
 				.filter(t -> t != null
@@ -847,11 +873,10 @@ public class ToolboxTableView extends BasePart {
 
 	private void addMenuItems() {
 		tableMenuService.addMenuItem(tableMenuService.createShowInTextViewItem(
-				createJumpToSourceLineEvent(),
-				bodyLayerStack.getSelectionLayer(),
+				createJumpToSourceLineEvent(), tableLayers.selectionLayer(),
 				rowPosition -> getRowReferenceObjectGuid(rowPosition) != null));
 		tableMenuService.addMenuItem(tableMenuService.createShowInSitePlanItem(
-				createJumpToSiteplanEvent(), bodyLayerStack.getSelectionLayer(),
+				createJumpToSiteplanEvent(), tableLayers.selectionLayer(),
 				rowPosition -> {
 					final List<TableRow> tableRows = TableExtensions
 							.getTableRows(table);
@@ -866,8 +891,8 @@ public class ToolboxTableView extends BasePart {
 		return new JumpToSourceLineEvent(this) {
 			@Override
 			public String getObjectGuid() {
-				final Collection<ILayerCell> selectedCells = bodyLayerStack
-						.getSelectionLayer()
+				final Collection<ILayerCell> selectedCells = tableLayers
+						.selectionLayer()
 						.getSelectedCells();
 				if (selectedCells.isEmpty()) {
 					return null;
@@ -887,8 +912,8 @@ public class ToolboxTableView extends BasePart {
 		return new JumpToSiteplanEvent(getToolboxPart().getElementId()) {
 			@Override
 			public TableRow getRow() {
-				final Collection<ILayerCell> selectedCells = bodyLayerStack
-						.getSelectionLayer()
+				final Collection<ILayerCell> selectedCells = tableLayers
+						.selectionLayer()
 						.getSelectedCells();
 				if (selectedCells.isEmpty()) {
 					return null;
@@ -978,5 +1003,10 @@ public class ToolboxTableView extends BasePart {
 			getDialogService().openInformation(getToolboxShell(),
 					getViewTitle(), messages.TableTransform_Sort_Error);
 		}
+	}
+
+	protected TableModelInstanceBodyDataProvider getSpaningDataProvider() {
+		return new TableModelInstanceBodyDataProvider(
+				TableExtensions.getPropertyCount(table), tableInstances);
 	}
 }

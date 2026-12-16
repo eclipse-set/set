@@ -79,7 +79,7 @@ public class PlanProTableThemeConfiguration
 		return Math.round(length * SCALE_CM_TO_PIXEL);
 	}
 
-	private static Image createImage(
+	protected static Image createImage(
 			final LocalResourceManager localResourceManager,
 			final ImageDescriptor imageDescriptor) {
 		if (imageDescriptor != null) {
@@ -106,7 +106,7 @@ public class PlanProTableThemeConfiguration
 	private final AggregateConfigLabelAccumulator headerLayerAccumulator = new AggregateConfigLabelAccumulator();
 
 	private final ColumnDescriptor heading;
-	private final LocalResourceManager resourceManager;
+	protected final LocalResourceManager resourceManager;
 
 	final IDataProvider bodyDataProvider;
 

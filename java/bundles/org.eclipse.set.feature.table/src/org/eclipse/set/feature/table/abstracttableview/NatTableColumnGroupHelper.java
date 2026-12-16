@@ -24,7 +24,7 @@ import org.eclipse.set.model.tablemodel.extensions.ColumnDescriptorExtensions;
  *
  */
 public final class NatTableColumnGroupHelper {
-	private static final String ZERO_WIDTH_SPACE = "\u200B"; //$NON-NLS-1$
+	public static final String ZERO_WIDTH_SPACE = "\u200B"; //$NON-NLS-1$
 
 	/**
 	 * Helper interface to wrap the method reference ::addColumnsIndexesToGroup

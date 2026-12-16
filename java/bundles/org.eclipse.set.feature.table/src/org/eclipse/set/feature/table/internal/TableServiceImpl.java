@@ -216,7 +216,15 @@ public final class TableServiceImpl implements TableService {
 		if (zielTable == null || startTable == null) {
 			return null;
 		}
-
+		// The table columns of ssls sind dynamic, also between initial and
+		// final state can the columns difference, therefore currently transform
+		// only final state
+		if (tableInfo.shortcut().equals("ssls")) {
+			final Table mockStart = EcoreUtil.copy(zielTable);
+			mockStart.getTablecontent().getRowgroups().clear();
+			return diffServiceMap.get(TableCompareType.STATE)
+					.createDiffTable(mockStart, zielTable);
+		}
 		return diffServiceMap.get(TableCompareType.STATE)
 				.createDiffTable(startTable, zielTable);
 	}
@@ -748,7 +756,6 @@ public final class TableServiceImpl implements TableService {
 					.isEmpty());
 		};
 		try {
-
 			transformToTable(t -> mainSessionTable[0] = t, tableInfo, tableType,
 					mainSession, operationalAreaIds, tableStatus);
 			storageFootnotes(ToolboxFileRole.SESSION, tableInfo,
@@ -756,8 +763,9 @@ public final class TableServiceImpl implements TableService {
 			// Update table status after transformed
 			updateTableStatusAfterTransformTable.accept(mainSessionTable[0]);
 			sortTable(mainSessionTable[0], tableInfo, tableType);
-			if (sessionService.getLoadedSession(
-					ToolboxFileRole.COMPARE_PLANNING) == null) {
+			if (sessionService
+					.getLoadedSession(ToolboxFileRole.COMPARE_PLANNING) == null
+					|| tableInfo.shortcut().equals("ssls")) {
 				tableStatus.setEmpty(
 						TableExtensions.isTableEmpty(mainSessionTable[0]));
 				return mainSessionTable[0];

@@ -196,6 +196,24 @@ class SignalExtensions extends PunktObjektExtensions {
 					inDirection).isPresent
 	}
 
+	def static boolean isSameWirkrichtung(
+		TopologicalGraphService topGraphService, Signal first, Signal second) {
+		return first.singlePoints.forall [ firstPotk |
+			second.singlePoints.forall [ secondPotk |
+				if (firstPotk.topKante == secondPotk.topKante) {
+					firstPotk.wirkrichtungTopDirection ==
+						secondPotk.wirkrichtungTopDirection
+				}
+
+				// Two signals have the same direction if one signal is located
+				// in the direction of the other signal, but not vice versa.
+				return isInWirkrichtungOfSignal(topGraphService, first,
+					second) !==
+					isInWirkrichtungOfSignal(topGraphService, second, first)
+			]
+		]
+	}
+
 	/**
 	 * @param signal this Signal
 	 * @param gruppe the Befestigungsgruppe

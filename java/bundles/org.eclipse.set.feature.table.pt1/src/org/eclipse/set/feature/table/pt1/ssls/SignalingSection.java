@@ -11,19 +11,29 @@
 package org.eclipse.set.feature.table.pt1.ssls;
 
 import static org.eclipse.set.model.planpro.Signale.ENUMFiktivesSignalFunktion.*;
-import static org.eclipse.set.ppmodel.extensions.BasisAttributExtensions.getContainer;
 
-import java.util.HashSet;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.eclipse.nebula.widgets.nattable.sort.SortDirectionEnum;
 import org.eclipse.set.basis.Pair;
+import org.eclipse.set.basis.graph.TopPoint;
+import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.model.planpro.Fahrstrasse.Fstr_Zug_Rangier;
 import org.eclipse.set.model.planpro.Signale.ENUMFiktivesSignalFunktion;
+import org.eclipse.set.model.planpro.Signale.ENUMSignalArt;
 import org.eclipse.set.model.planpro.Signale.Signal;
+import org.eclipse.set.ppmodel.extensions.EObjectExtensions;
 import org.eclipse.set.ppmodel.extensions.FstrZugRangierExtensions;
+import org.eclipse.set.ppmodel.extensions.PunktObjektExtensions;
+import org.eclipse.set.ppmodel.extensions.PunktObjektTopKanteExtensions;
+import org.eclipse.set.ppmodel.extensions.SignalExtensions;
 
 import com.google.common.collect.Streams;
 
@@ -35,9 +45,11 @@ import com.google.common.collect.Streams;
  */
 public class SignalingSection {
 	Signal startSignal;
-	private final Set<SignalingRouteSection> signalingRouteSections;
+	private final LinkedHashSet<SignalingRouteSection> signalingRouteSections;
 	private final List<Fstr_Zug_Rangier> allTrainRoute;
 	private final int MAXIMAL_ROUTE_SECTION = 4;
+	private final TopologicalGraphService topGraphService;
+	private Optional<List<Signal>> distantSignalsOfSection;
 
 	private static final List<ENUMFiktivesSignalFunktion> SPECIAL_HANLDE_FIKTIVE_SIGNAL = List
 			.of(ENUM_FIKTIVES_SIGNAL_FUNKTION_ZUG_START_AWANST,
@@ -48,14 +60,18 @@ public class SignalingSection {
 	/**
 	 * @param startSignal
 	 *            the start {@link Signal}
+	 * @param trainRoutes
+	 *            the list of {@link Fstr_Zug_Rangier} in the container
+	 * @param topGraphService
+	 *            the {@link TopologicalGraphService}
 	 */
-	public SignalingSection(final Signal startSignal) {
+	public SignalingSection(final Signal startSignal,
+			final List<Fstr_Zug_Rangier> trainRoutes,
+			final TopologicalGraphService topGraphService) {
 		this.startSignal = startSignal;
-		allTrainRoute = Streams
-				.stream(getContainer(startSignal).getFstrZugRangier())
-				.filter(FstrZugRangierExtensions::isZ)
-				.toList();
-		signalingRouteSections = new HashSet<>();
+		allTrainRoute = trainRoutes;
+		signalingRouteSections = new LinkedHashSet<>();
+		this.topGraphService = topGraphService;
 		determineFstrAbschnitte();
 	}
 
@@ -66,7 +82,8 @@ public class SignalingSection {
 						.equals(startSignal))
 				.toList();
 		signalingRouteSections.addAll(fstrZugFromStart.stream().map(fstrZug -> {
-			return new SignalingRouteSection(startSignal, fstrZug);
+			return new SignalingRouteSection(startSignal, fstrZug,
+					topGraphService);
 		}).toList());
 		if (isSpecialHandleFiktiveSignal()) {
 			return;
@@ -122,7 +139,7 @@ public class SignalingSection {
 			// The section always start with the start Signal of the signaling
 			// route
 			final SignalingRouteSection next = new SignalingRouteSection(
-					startSignal, nextFstr, preRouteSections);
+					startSignal, nextFstr, preRouteSections, topGraphService);
 			signalingRouteSections.add(next);
 		});
 	}
@@ -168,5 +185,68 @@ public class SignalingSection {
 						.stream()
 						.map(Pair::getFirst))
 				.collect(Collectors.toSet());
+	}
+
+	/**
+	 * Determine the distant signals of the signaling section
+	 * 
+	 * @return the distant signals of section
+	 */
+	@SuppressWarnings("boxing")
+	public List<Signal> getDistantSignals() {
+		if (distantSignalsOfSection == null
+				|| distantSignalsOfSection.isEmpty()) {
+			distantSignalsOfSection = Optional.of(new LinkedList<Signal>());
+			final Set<Signal> relevantDistantSignal = PunktObjektExtensions
+					.findRelevantPOInRadius( //
+							startSignal,
+							s -> SignalExtensions.isSameWirkrichtung(
+									topGraphService, startSignal, s),
+							container -> Streams.stream(container.getSignal())
+									.filter(s -> EObjectExtensions
+											.getNullableObject(s, e -> {
+												final ENUMSignalArt signalArt = e
+														.getSignalReal()
+														.getSignalRealAktivSchirm()
+														.getSignalArt()
+														.getWert();
+												return Boolean.valueOf(
+														signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNAL
+																|| signalArt == ENUMSignalArt.ENUM_SIGNAL_ART_VORSIGNALWIEDERHOLER);
+											})
+											.orElse(Boolean.FALSE)
+											.booleanValue())
+									.toList(),
+							1300,
+							Optional.ofNullable(!PunktObjektTopKanteExtensions
+									.isWirkrichtungTopDirection(
+											PunktObjektExtensions
+													.getSinglePoint(
+															startSignal))));
+			distantSignalsOfSection.get().addAll(relevantDistantSignal);
+			distantSignalsOfSection.get()
+					.sort(signalBetweenComparator(topGraphService, startSignal,
+							SortDirectionEnum.DESC));
+		}
+		return distantSignalsOfSection.get();
+	}
+
+	protected static Comparator<Signal> signalBetweenComparator(
+			final TopologicalGraphService graphService, final Signal start,
+			final SortDirectionEnum sortDirection) {
+		return (first, second) -> {
+			final BigDecimal firstDistance = graphService
+					.findShortestDistance(new TopPoint(start),
+							new TopPoint(first))
+					.orElse(BigDecimal.ZERO);
+			final BigDecimal secondDistance = graphService
+					.findShortestDistance(new TopPoint(start),
+							new TopPoint(second))
+					.orElse(BigDecimal.ZERO);
+			if (sortDirection == SortDirectionEnum.ASC) {
+				return firstDistance.compareTo(secondDistance);
+			}
+			return secondDistance.compareTo(firstDistance);
+		};
 	}
 }
