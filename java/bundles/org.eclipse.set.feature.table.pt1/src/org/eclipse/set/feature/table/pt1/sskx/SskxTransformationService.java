@@ -166,7 +166,7 @@ public class SskxTransformationService extends
 			return UrObjectExtensions.isPlanningObject(obj);
 		}
 		try {
-			if (obj instanceof final Signal signal) {
+			if (obj != null && obj instanceof final Signal signal) {
 				return areas.stream()
 						.map(Stell_Bereich.class::cast)
 						.anyMatch(area -> SignalExtensions
@@ -174,10 +174,12 @@ public class SskxTransformationService extends
 			}
 
 			return false;
-		} catch (final Exception e) {
+		} catch (final ClassCastException e) {
 			throw new IllegalArgumentException(
 					"Wrong Type of operational area: " //$NON-NLS-1$
 							+ areas.getFirst().getClass().getName());
+		} catch (final Exception e) {
+			throw new RuntimeException(e);
 		}
 
 	}
