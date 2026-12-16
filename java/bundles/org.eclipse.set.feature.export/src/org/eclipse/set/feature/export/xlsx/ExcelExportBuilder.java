@@ -21,6 +21,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 import java.util.regex.MatchResult;
@@ -201,13 +202,15 @@ public class ExcelExportBuilder implements TableExport {
 			final List<TableRow> rows = TableExtensions.getTableRows(table);
 
 			// Fill sheet
+			final Iterable<FootnoteInfo> allFootnotes = TableExtensions
+					.getAllFootnotes(table);
 			fillSheet(workbook, sheet, rows, rowIndex, columnCount,
-					isInlineFootnote);
+					allFootnotes, isInlineFootnote);
 
 			if (!isInlineFootnote) {
 				final XSSFSheet footnoteSheet = workbook
 						.createSheet(FOOTNOTE_SHEET_NAME);
-				fillFootnoteSheet(footnoteSheet, table);
+				fillFootnoteSheet(footnoteSheet, allFootnotes);
 			}
 
 			// Create spans
@@ -254,10 +257,9 @@ public class ExcelExportBuilder implements TableExport {
 
 	@SuppressWarnings("boxing")
 	private static void fillFootnoteSheet(final XSSFSheet footnoteSheet,
-			final Table table) {
-		final List<FootnoteInfo> allFootnotes = new ArrayList<>(
-				Streams.stream(TableExtensions.getAllFootnotes(table))
-						.toList());
+			final Iterable<FootnoteInfo> footnotes) {
+		final List<FootnoteInfo> allFootnotes = new ArrayList<>();
+		footnotes.forEach(allFootnotes::add);
 		if (allFootnotes.isEmpty()) {
 			return;
 		}
@@ -281,6 +283,7 @@ public class ExcelExportBuilder implements TableExport {
 	private static void fillSheet(final XSSFWorkbook workbook,
 			final XSSFSheet sheet, final List<TableRow> rows,
 			final int rowIndex, final int columnCount,
+			final Iterable<FootnoteInfo> allFootnotes,
 			final boolean inlineFootnote) {
 		int contentRowIndex = rowIndex;
 		for (final TableRow row : rows) {
@@ -303,7 +306,7 @@ public class ExcelExportBuilder implements TableExport {
 				if (TableToTableDocument.isRemarkColumn(row.getCells().get(i))
 						&& footnoteContainer != null) {
 					fillFootnoteCell(richTextCell, footnoteContainer,
-							inlineFootnote);
+							allFootnotes, inlineFootnote);
 				}
 
 				cell.setCellValue(richTextCell);
@@ -555,35 +558,43 @@ public class ExcelExportBuilder implements TableExport {
 	}
 
 	private static void fillFootnoteCell(final XSSFRichTextString richText,
-			final FootnoteContainer fnContainer, final boolean inlineFootnote) {
+			final FootnoteContainer fnContainer,
+			final Iterable<FootnoteInfo> allFootnotes,
+			final boolean inlineFootnote) {
 		if (fnContainer == null) {
 			return;
 		}
+
+		final Function<SimpleFootnoteContainer, List<FootnoteInfo>> getFootnoteInfo = container -> container
+				.getFootnotes()
+				.stream()
+				.map(fn -> TableExtensions.getFootnoteInfo(allFootnotes, fn))
+				.toList();
 		switch (fnContainer) {
 			case final SimpleFootnoteContainer simpleContainer -> {
-				final Iterable<FootnoteInfo> fnsInfo = TableExtensions
-						.getFootnoteInfos(simpleContainer);
-				final String fnStr = getFootnoteString(fnsInfo, inlineFootnote);
+				final Iterable<FootnoteInfo> simpleInfo = getFootnoteInfo
+						.apply(simpleContainer);
+				final String fnStr = getFootnoteString(simpleInfo,
+						inlineFootnote);
 				richText.append(System.lineSeparator() + fnStr);
 
 			}
 			case final CompareFootnoteContainer compareContainer -> {
-				final Iterable<FootnoteInfo> commonFnInfos = TableExtensions
-						.getFootnoteInfos(
-								compareContainer.getUnchangedFootnotes());
+				final Iterable<FootnoteInfo> commonFnInfos = getFootnoteInfo
+						.apply(compareContainer.getUnchangedFootnotes());
 				final String commonFnStr = getFootnoteString(commonFnInfos,
 						inlineFootnote);
 				richText.append(System.lineSeparator() + commonFnStr);
 
-				final Iterable<FootnoteInfo> newFnInfos = TableExtensions
-						.getFootnoteInfos(compareContainer.getNewFootnotes());
+				final Iterable<FootnoteInfo> newFnInfos = getFootnoteInfo
+						.apply(compareContainer.getNewFootnotes());
 				final String newFnStr = getFootnoteString(newFnInfos,
 						inlineFootnote);
 				richText.append(System.lineSeparator() + newFnStr,
 						cellNewValueFont);
 
-				final Iterable<FootnoteInfo> oldFnInfos = TableExtensions
-						.getFootnoteInfos(compareContainer.getOldFootnotes());
+				final Iterable<FootnoteInfo> oldFnInfos = getFootnoteInfo
+						.apply(compareContainer.getOldFootnotes());
 				final String oldFnStr = getFootnoteString(oldFnInfos,
 						inlineFootnote);
 				richText.append(System.lineSeparator() + oldFnStr,
@@ -593,7 +604,7 @@ public class ExcelExportBuilder implements TableExport {
 			case final CompareTableFootnoteContainer compareTableContainer -> fillFootnoteCell(
 					richText,
 					compareTableContainer.getMainPlanFootnoteContainer(),
-					inlineFootnote);
+					allFootnotes, inlineFootnote);
 			default -> throw new IllegalArgumentException(
 					fnContainer.getClass().getName());
 		}

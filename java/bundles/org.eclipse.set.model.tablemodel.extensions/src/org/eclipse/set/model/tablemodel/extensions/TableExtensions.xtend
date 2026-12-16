@@ -666,7 +666,7 @@ class TableExtensions {
 			isFootnoteReferenceColumn
 		]
 		if (remarkColumn === null) {
-			return false
+			return true
 		}
 		val remarkColumnWidth = remarkColumn.columnWidth
 		val maxCharInCell = remarkColumnWidth.maxCharInCell
