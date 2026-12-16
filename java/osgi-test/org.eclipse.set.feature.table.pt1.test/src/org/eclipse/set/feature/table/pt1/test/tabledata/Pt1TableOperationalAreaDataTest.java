@@ -13,6 +13,7 @@ package org.eclipse.set.feature.table.pt1.test.tabledata;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.FieldSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import org.osgi.test.junit5.service.ServiceExtension;
@@ -50,12 +52,12 @@ import com.google.common.collect.Streams;
 @TestInstance(Lifecycle.PER_CLASS)
 @ExtendWith(ServiceExtension.class)
 @ExtendWith(TestFailHandle.class)
-public class Pt1TableControlAreaDataTest extends AbstractPt1TableDataTest {
+public class Pt1TableOperationalAreaDataTest extends AbstractPt1TableDataTest {
 	private PtTable tableToTest;
 
 	private String testArea;
 
-	List<Arguments.ArgumentSet> controlAreasAndPtTable;
+	List<Arguments.ArgumentSet> operationalAreasAndPtTable;
 
 	@Override
 	public String getReferenceDir() {
@@ -70,7 +72,7 @@ public class Pt1TableControlAreaDataTest extends AbstractPt1TableDataTest {
 		return null;
 	}
 
-	private String getControlAreaDesignation(final String areaId) {
+	private String getOperationalAreaDesignation(final String areaId) {
 		final MultiContainer_AttributeGroup finalContainer = PlanProSchnittstelleExtensions
 				.getContainer(planProSchnittstelle, ContainerType.FINAL);
 		final List<Stell_Bereich> finalAreas = Streams
@@ -93,7 +95,7 @@ public class Pt1TableControlAreaDataTest extends AbstractPt1TableDataTest {
 				.orElse("");
 	}
 
-	private void givenControlArea() {
+	private void givenOperationalArea() {
 		final MultiContainer_AttributeGroup finalContainer = PlanProSchnittstelleExtensions
 				.getContainer(planProSchnittstelle, ContainerType.FINAL);
 		final List<Stell_Bereich> finalAreas = Streams
@@ -111,22 +113,43 @@ public class Pt1TableControlAreaDataTest extends AbstractPt1TableDataTest {
 				.map(area -> area.getIdentitaet().getWert())
 				.collect(Collectors.toSet());
 
-		controlAreasAndPtTable = areasId.stream()
+		operationalAreasAndPtTable = areasId.stream()
 				.flatMap(areaId -> PtTable.tablesToTest.stream()
 						.filter(table -> table.category().endsWith("estw"))
 						.map(table -> new Pair<>(areaId, table)))
 				.map(pair -> Arguments.argumentSet(
-						getControlAreaDesignation(pair.getFirst()) + " - "
+						getOperationalAreaDesignation(pair.getFirst()) + " - "
 								+ pair.getSecond().shortcut(),
 						pair.getFirst(), pair.getSecond()))
 				.toList();
+	}
+
+	private Executable testExecute(final PtTable table,
+			final Set<String> areaIds) {
+		return () -> {
+			givenTableService();
+			assertNotNull(tableService);
+
+			givenTestTable(table, TableType.DIFF, areaIds);
+			whenTableTransformComplete();
+			thenExpectTableStatusRelevant();
+			givenReferenceCSV(table);
+			if (isTableEmpty) {
+				thenExpectNotExistReference();
+				return;
+			}
+
+			whenExistReferenceCSV();
+			thenRowAndColumnCountEqualReferenceCSV();
+			thenExpectTableDataEqualReferenceCSV();
+		};
 	}
 
 	@BeforeAll
 	@Override
 	protected void beforeAll() throws Exception {
 		super.beforeAll();
-		givenControlArea();
+		givenOperationalArea();
 	}
 
 	@Override
@@ -162,30 +185,22 @@ public class Pt1TableControlAreaDataTest extends AbstractPt1TableDataTest {
 	 * @throws Throwable
 	 */
 	@ParameterizedTest(name = "{argumentSetName}")
-	@FieldSource("controlAreasAndPtTable")
+	@FieldSource("operationalAreasAndPtTable")
 	@ExtendWith(TestFailHandle.class)
-	void testTableControlAreaData(final String areaId, final PtTable table)
+	void testTableOperationalAreaData(final String areaId, final PtTable table)
 			throws Throwable {
-		testArea = getControlAreaDesignation(areaId);
+		testArea = getOperationalAreaDesignation(areaId);
 		tableToTest = table;
-		final Executable testCase = () -> {
-			givenTableService();
-			assertNotNull(tableService);
 
-			givenTestTable(table, TableType.DIFF, Set.of(areaId));
-			whenTableTransformComplete();
-			thenExpectTableStatusRelevant();
-			givenReferenceCSV(table);
-			if (isTableEmpty) {
-				thenExpectNotExistReference();
-				return;
-			}
+		doTestInMockEnvironment(testExecute(table, Set.of(areaId)));
+	}
 
-			whenExistReferenceCSV();
-			thenRowAndColumnCountEqualReferenceCSV();
-			thenExpectTableDataEqualReferenceCSV();
-		};
-
-		doTestInMockEnvironment(testCase);
+	@ParameterizedTest
+	@MethodSource("providesPtTable")
+	@ExtendWith(TestFailHandle.class)
+	void testTablePlaningAreaData(final PtTable table) throws Throwable {
+		tableToTest = table;
+		testArea = "planingArea";
+		doTestInMockEnvironment(testExecute(table, Collections.emptySet()));
 	}
 }
