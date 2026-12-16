@@ -21,6 +21,7 @@ import org.eclipse.set.basis.constants.ContainerType;
 import org.eclipse.set.core.services.enumtranslation.EnumTranslationService;
 import org.eclipse.set.core.services.graph.TopologicalGraphService;
 import org.eclipse.set.feature.table.pt1.AbstractPlanPro2TableModelTransformator;
+import org.eclipse.set.model.planpro.Fahrstrasse.Fstr_Zug_Rangier;
 import org.eclipse.set.model.planpro.Signale.Signal;
 import org.eclipse.set.model.tablemodel.ColumnDescriptor;
 import org.eclipse.set.model.tablemodel.Table;
@@ -71,26 +72,28 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 			return factory.getTable();
 		}
 		final Set<Signal> startSignals = getFstrZugStartSignal(container);
+		final List<Fstr_Zug_Rangier> routes = Streams
+				.stream(container.getFstrZugRangier())
+				.filter(FstrZugRangierExtensions::isZ)
+				.toList();
 		signalingSections = new ArrayList<>();
 		for (final Signal start : startSignals) {
 			if (Thread.currentThread().isInterrupted()) {
 				return null;
 			}
-			determineSignalingSections(start);
+			final SignalingSection newSection = new SignalingSection(start,
+					routes, topgraphService);
+			signalingSections.add(newSection);
 		}
 		// Determine the needed signaling block
 		final Optional<Integer> maxRelevantSignalOfSection = signalingSections
 				.stream()
-				.flatMap(section -> {
-					return section.getSignalingRouteSections()
-							.stream()
-							.map(routeSection -> {
-								return Integer.valueOf(routeSection
-										.getSectionControllableSignals()
+				.flatMap(section -> section.getSignalingRouteSections()
+						.stream()
+						.map(routeSection -> Integer.valueOf(
+								routeSection.getSectionControllableSignals()
 										.size()
-										+ section.getDistantSignals().size());
-							});
-				})
+										+ section.getDistantSignals().size())))
 				.max(Integer::compare);
 		if (maxRelevantSignalOfSection.isPresent()) {
 			SslsColumns.addNewSignalingInfoBlock(factory.getTable(),
@@ -108,29 +111,6 @@ public class SslsTransformator extends AbstractPlanPro2TableModelTransformator {
 				.filter(FstrZugRangierExtensions::isZ)
 				.map(FstrZugRangierExtensions::getStartSignal)
 				.collect(Collectors.toSet());
-	}
-
-	private void determineSignalingSections(final Signal startSignal) {
-		// When the signal is already in another signaling section, then break
-		final boolean isSignalBetween = signalingSections.stream()
-				.anyMatch(section -> section.getSignalBetween()
-						.contains(startSignal));
-		if (isSignalBetween) {
-			return;
-		}
-
-		final SignalingSection newSection = new SignalingSection(startSignal,
-				topgraphService);
-		// Remove the already determined sections that have an overlap with the
-		// new section
-		final List<SignalingSection> overlappingSections = signalingSections
-				.stream()
-				.filter(section -> newSection.getSignalBetween()
-						.contains(section.getStartSignal()))
-				.toList();
-		signalingSections.removeAll(overlappingSections);
-		signalingSections.add(newSection);
-
 	}
 
 	private void transform(final TMFactory factory,

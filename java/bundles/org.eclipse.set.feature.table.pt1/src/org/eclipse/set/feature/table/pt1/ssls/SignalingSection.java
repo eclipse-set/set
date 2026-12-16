@@ -11,7 +11,6 @@
 package org.eclipse.set.feature.table.pt1.ssls;
 
 import static org.eclipse.set.model.planpro.Signale.ENUMFiktivesSignalFunktion.*;
-import static org.eclipse.set.ppmodel.extensions.BasisAttributExtensions.getContainer;
 
 import java.math.BigDecimal;
 import java.util.Comparator;
@@ -61,16 +60,16 @@ public class SignalingSection {
 	/**
 	 * @param startSignal
 	 *            the start {@link Signal}
+	 * @param trainRoutes
+	 *            the list of {@link Fstr_Zug_Rangier} in the container
 	 * @param topGraphService
 	 *            the {@link TopologicalGraphService}
 	 */
 	public SignalingSection(final Signal startSignal,
+			final List<Fstr_Zug_Rangier> trainRoutes,
 			final TopologicalGraphService topGraphService) {
 		this.startSignal = startSignal;
-		allTrainRoute = Streams
-				.stream(getContainer(startSignal).getFstrZugRangier())
-				.filter(FstrZugRangierExtensions::isZ)
-				.toList();
+		allTrainRoute = trainRoutes;
 		signalingRouteSections = new LinkedHashSet<>();
 		this.topGraphService = topGraphService;
 		determineFstrAbschnitte();
