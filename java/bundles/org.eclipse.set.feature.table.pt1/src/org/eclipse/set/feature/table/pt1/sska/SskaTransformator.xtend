@@ -495,29 +495,32 @@ class SskaTransformator extends AbstractPlanPro2TableModelTransformator {
 	private dispatch def Basis_Objekt getElementEnergiePrimaer(
 		Aussenelementansteuerung element) {
 		return element.container.getElementEnergie(
-			element.AEAEnergieversorgung.IDEnergiePrimaer.value)
+			element.AEAEnergieversorgung?.IDEnergiePrimaer?.value)
 	}
 
 	private dispatch def Basis_Objekt getElementEnergiePrimaer(
 		ESTW_Zentraleinheit element) {
 		return element.container.getElementEnergie(
-			element.ESTWZEEnergieversorgung.IDEnergiePrimaer.value)
+			element.ESTWZEEnergieversorgung?.IDEnergiePrimaer?.value)
 	}
 
 	private dispatch def Basis_Objekt getElementEnergieSekundaer(
 		Aussenelementansteuerung element) {
 		return element.container.getElementEnergie(
-			element.AEAEnergieversorgung.IDEnergieSekundaer.value)
+			element.AEAEnergieversorgung?.IDEnergieSekundaer?.value)
 	}
 
 	private dispatch def Basis_Objekt getElementEnergieSekundaer(
 		ESTW_Zentraleinheit element) {
 		return element.container.getElementEnergie(
-			element.ESTWZEEnergieversorgung.IDEnergieSekundaer.value)
+			element.ESTWZEEnergieversorgung?.IDEnergieSekundaer?.value)
 	}
 
 	private def Basis_Objekt getElementEnergie(
 		MultiContainer_AttributeGroup container, Basis_Objekt idEnergie) {
+		if (idEnergie === null) {
+			return null
+		}
 		var elementList = new LinkedList<Basis_Objekt>
 
 		elementList.addAll(container.aussenelementansteuerung)
@@ -541,7 +544,7 @@ class SskaTransformator extends AbstractPlanPro2TableModelTransformator {
 	}
 
 	private dispatch def String getBezeichner(ESTW_Zentraleinheit ze) {
-		return '''«ze.bezeichnung.bezeichnungESTWZE.wert»'''
+		return '''«ze.bezeichnung.bezeichnungESTWZE?.wert ?: ""»'''
 	}
 
 	private dispatch def String getBezeichner(

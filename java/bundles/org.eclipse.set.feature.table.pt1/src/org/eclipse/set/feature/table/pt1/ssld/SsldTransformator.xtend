@@ -169,7 +169,7 @@ class SsldTransformator extends AbstractPlanPro2TableModelTransformator {
 				cols.getColumn(Bezeichnung),
 				dweg,
 				[fstrDWegSpezifisch !== null],
-				[bezeichnung.bezeichnungFstrDWeg.wert]
+				[bezeichnung?.bezeichnungFstrDWeg.wert]
 			)
 
 			// F: Ssld.Eigenschaften.Zielgeschwindigkeit_moeglich
