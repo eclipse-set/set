@@ -264,7 +264,8 @@ http://www.eclipse.org/legal/epl-v20.html
 			</xsl:if>
 			<xsl:value-of select="FileName"/>
 			<fo:inline>
-				<xsl:text > MD5 ZIP: </xsl:text>
+				<xsl:text> - </xsl:text>
+				<xsl:text >MD5 ZIP: </xsl:text>
 				<xsl:value-of select="CheckSumme/Zip"/>
 				<xsl:text> - </xsl:text>
 				<xsl:text>MD5 Inhalt: </xsl:text>
