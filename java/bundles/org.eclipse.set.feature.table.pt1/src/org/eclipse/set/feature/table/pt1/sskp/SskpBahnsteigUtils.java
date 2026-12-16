@@ -18,6 +18,7 @@ import static org.eclipse.set.ppmodel.extensions.PunktObjektTopKanteExtensions.i
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
@@ -83,6 +84,7 @@ public class SskpBahnsteigUtils {
 				.get(0);
 
 		final boolean isPZBAtBahnsteig = bahnsteigs.stream()
+				.filter(Objects::nonNull)
 				.anyMatch(
 						bahnsteig -> isBelongToBereichObjekt(point, bahnsteig));
 

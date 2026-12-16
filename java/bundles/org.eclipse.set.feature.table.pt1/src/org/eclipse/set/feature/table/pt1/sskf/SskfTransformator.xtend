@@ -137,7 +137,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 					wert === ENUM_UEBERTRAGUNG_FMINFO_RICHTUNG_KOMMEND
 			],
 			[
-				FMAAnlageUebertragungFMinfo.IDUebertragungFMinfo?.value?.
+				FMAAnlageUebertragungFMinfo?.IDUebertragungFMinfo?.value?.
 					oertlichkeitNamensgebend?.bezeichnung?.
 					oertlichkeitAbkuerzung?.wert
 			]
@@ -174,7 +174,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 			cols.getColumn(Ftgs_Laenge_ls),
 			fmaAnlage,
 			[FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_FTGS],
-			[FMAAnlageElektrMerkmale.FMALaengeS.wert.toString]
+			[FMAAnlageElektrMerkmale?.FMALaengeS?.wert?.toString]
 		)
 
 		// K: Ftgs.Laenge.l1
@@ -183,7 +183,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 			cols.getColumn(Ftgs_Laenge_l1),
 			fmaAnlage,
 			[FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_FTGS],
-			[FMAAnlageElektrMerkmale.FMALaengeE1.wert.toString]
+			[FMAAnlageElektrMerkmale?.FMALaengeE1?.wert?.toString]
 		)
 
 		// L: Ftgs.Laenge.l2
@@ -192,7 +192,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 			cols.getColumn(Ftgs_Laenge_l2),
 			fmaAnlage,
 			[FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_FTGS],
-			[FMAAnlageElektrMerkmale.FMALaengeE2.wert.toString]
+			[FMAAnlageElektrMerkmale?.FMALaengeE2?.wert?.toString]
 		)
 
 		// N: Ftgs.Laenge.l3
@@ -201,7 +201,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 			cols.getColumn(Ftgs_Laenge_l3),
 			fmaAnlage,
 			[FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_FTGS],
-			[FMAAnlageElektrMerkmale.FMALaengeE3.wert.toString]
+			[FMAAnlageElektrMerkmale?.FMALaengeE3?.wert?.toString ?: ""]
 		)
 
 		// M: NfTf_GSK.Laenge.elektr
@@ -213,7 +213,9 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 				FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_NF_GLEISSTROMKREIS ||
 					FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_TF_GLEISSTROMKREIS
 			],
-			[FMAAnlageElektrMerkmale.FMALaenge.wert.toString]
+			[
+				FMAAnlageElektrMerkmale?.FMALaenge?.wert?.toString ?: ""
+			]
 		)
 
 		// O: NfTf_GSK.Laenge.beeinfl
@@ -225,7 +227,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 				FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_NF_GLEISSTROMKREIS ||
 					FMAAnlageAllg.FMAArt.wert === ENUMFMA_ART_TF_GLEISSTROMKREIS
 			],
-			[FMAAnlageElektrMerkmale.FMALaengeBeeinflusst.wert.toString]
+			[FMAAnlageElektrMerkmale?.FMALaengeBeeinflusst?.wert?.toString ?: ""]
 		)
 
 		// P: Sonstiges.Rbmin
@@ -262,7 +264,7 @@ class SskfTransformator extends AbstractPlanPro2TableModelTransformator {
 				!weichenZK.value.empty
 			],
 			[
-				weichenZK.value.map[bezeichnung.bezeichnungTabelle.wert].toSet
+				weichenZK.value.map[bezeichnung?.bezeichnungTabelle?.wert].filterNull.toSet
 			],
 			MIXED_STRING_COMPARATOR,
 			ITERABLE_FILLING_SEPARATOR

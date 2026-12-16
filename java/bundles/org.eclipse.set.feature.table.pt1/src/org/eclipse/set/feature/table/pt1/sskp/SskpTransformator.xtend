@@ -408,7 +408,7 @@ class SskpTransformator extends AbstractPlanPro2TableModelTransformator {
 				ITERABLE_FILLING_SEPARATOR
 			)
 
-			val bahnSteigKante = pzbElementZuordnungBP.PZBElementZuordnungINA.
+			val bahnSteigKante = pzbElementZuordnungBP.PZBElementZuordnungINA?.
 				IDBahnsteigKante?.value
 
 			val bahnsteigDistance = SskpBahnsteigUtils.
