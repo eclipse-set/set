@@ -32,16 +32,16 @@ public final class DevelopmentModeHandler {
 	@Execute
 	private static void execute(final IEventBroker broker,
 			final ToolboxPartService partService) {
-		final List<MPart> openTables = partService.getOpenParts();
+		final List<MPart> openParts = partService.getOpenParts();
 		partService.clean();
 		final boolean wasEnabled = ToolboxConfiguration.isDevelopmentMode();
 		ToolboxConfiguration.setDevelopmentMode(!wasEnabled);
 		logger.info("Development mode: {}", Boolean.valueOf(!wasEnabled)); //$NON-NLS-1$
 		broker.send(Events.DEVELOPMENT_MODE_CHANGED, null);
-		for (final MPart table : openTables) {
+		for (final MPart part: openParts) {
 			if (partService
-					.getRegisteredDescription(table.getElementId()) != null) {
-				partService.showPart(table.getElementId());
+					.getRegisteredDescription(part.getElementId()) != null) {
+				partService.showPart(part.getElementId());
 			}
 		}
 	}
