@@ -145,6 +145,9 @@ public abstract class AbstractOperationalAreaSelectionControl<T extends Ur_Objek
 										? TableType.DIFF
 										: TableType.SINGLE;
 						initCombo(tableType);
+						// Send default values
+						selectOperationalArea(comboViewer.getSelection(),
+								tableType);
 					}
 				}
 				return true;
@@ -333,6 +336,6 @@ public abstract class AbstractOperationalAreaSelectionControl<T extends Ur_Objek
 						messages.OperationalAreaCombo_All_Objects_Value));
 		comboViewer.getCombo().select(0);
 		comboViewer.getCombo().setEnabled(false);
-		oldSelectionValue = getDefaultValue();
+		oldSelectionValue = messages.TableTypeSelectionControl_noSession;
 	}
 }

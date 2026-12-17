@@ -283,11 +283,11 @@ public class TableServiceUtils {
 			final Table table, final TableType tableType,
 			final TableInfo tableInfo, final IModelSession modelsession,
 			final PlanPro2TableTransformationService transformationService,
-			final Optional<Set<String>> controlAreaIds) {
+			final Optional<Set<String>> operationalAreaIds) {
 		// Worknotes table need only regard on table state
 		if (tableInfo.shortcut()
 				.equalsIgnoreCase(ToolboxConstants.WORKNOTES_TABLE_SHORTCUT)
-				|| controlAreaIds.isEmpty()) {
+				|| operationalAreaIds.isEmpty()) {
 			return table;
 		}
 		final OperationalAreaEnum operationalAreaType = tableInfo
@@ -295,7 +295,7 @@ public class TableServiceUtils {
 		if (tableType == TableType.DIFF) {
 			filterRowGroupBelongToControlAreaByDiffState(table, modelsession,
 					transformationService, operationalAreaType,
-					controlAreaIds.get());
+					operationalAreaIds.get());
 			return table;
 		}
 		table.getTablecontent().getRowgroups().removeIf(group -> {
@@ -306,7 +306,7 @@ public class TableServiceUtils {
 			final MultiContainer_AttributeGroup container = modelsession
 					.getContainer(tableType.getContainerForTable());
 
-			final List<Ur_Objekt> areas = controlAreaIds.get()
+			final List<Ur_Objekt> areas = operationalAreaIds.get()
 					.stream()
 					.map(areaId -> getOperationalAreaObj(container,
 							operationalAreaType, areaId))
@@ -402,15 +402,13 @@ public class TableServiceUtils {
 			final Table result, final IModelSession modelsession,
 			final PlanPro2TableTransformationService transformationService,
 			final OperationalAreaEnum operationalAreaType,
-			final Set<String> controlAreaIds) {
-		if (controlAreaIds.isEmpty()) {
-			return;
-		}
+			final Set<String> operationalAreaIds) {
+
 		final List<RowGroup> relevantRowGroup = filterElementBelongToControlArea(
 				result.getTablecontent().getRowgroups(),
 				rowGroup -> UrObjektEachContainer.createInstance(
 						rowGroup.getLeadingObject(), modelsession),
-				operationalAreaType, controlAreaIds, modelsession,
+				operationalAreaType, operationalAreaIds, modelsession,
 				transformationService,
 				(rowGroup, notBelongToAreaState) -> rowGroup.getRows()
 						.forEach(row -> handleTableRowNotBelongToArea()
@@ -456,16 +454,14 @@ public class TableServiceUtils {
 				.toList();
 
 		return listElement.stream().filter(ele -> {
+
 			final UrObjektEachContainer objEachContainer = getUrObj.apply(ele);
-			final boolean isInitialObjBelongToAreas = !inititalOperationalAreas
-					.isEmpty()
-					&& transformationService.isObjectBelongToRendereArea(
-							objEachContainer.initalObj,
+			final boolean isInitialObjBelongToAreas = transformationService
+					.isObjectBelongToRendereArea(objEachContainer.initalObj,
 							inititalOperationalAreas);
-			final boolean isFinalObjBelongToAreas = !finalOperationalAreas
-					.isEmpty()
-					&& transformationService.isObjectBelongToRendereArea(
-							objEachContainer.finalObj, finalOperationalAreas);
+			final boolean isFinalObjBelongToAreas = transformationService
+					.isObjectBelongToRendereArea(objEachContainer.finalObj,
+							finalOperationalAreas);
 			if (isInitialObjBelongToAreas != isFinalObjBelongToAreas
 					&& handleByInitialOrFinalElementNotBelongToArea != null) {
 				handleByInitialOrFinalElementNotBelongToArea.accept(ele,

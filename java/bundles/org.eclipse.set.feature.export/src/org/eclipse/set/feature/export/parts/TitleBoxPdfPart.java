@@ -65,24 +65,31 @@ public class TitleBoxPdfPart extends BasePart implements SaveListener {
 	@Translation
 	Messages messages;
 
-	private EventHandler subworkChangedHandler;
+	private EventHandler reloadTitleboxHandler;
 
 	@PostConstruct
 	private void postConstruct() {
-		subworkChangedHandler = event -> {
-			if (!event.getTopic().equalsIgnoreCase(Events.SUBWORK_CHANGED)) {
-				return;
+		reloadTitleboxHandler = event -> {
+			switch (event.getTopic()) {
+				case Events.SUBWORK_CHANGED, Events.COMPARE_PLAN_COMPLETE_LOADED, Events.ADDITIONAL_PLAN_LOADED:
+					updatePdfView();
+					break;
+				default:
+					break;
 			}
-			updatePdfView();
 		};
-		getBroker().subscribe(Events.SUBWORK_CHANGED, subworkChangedHandler);
+		getBroker().subscribe(Events.SUBWORK_CHANGED, reloadTitleboxHandler);
+		getBroker().subscribe(Events.COMPARE_PLAN_COMPLETE_LOADED,
+				reloadTitleboxHandler);
+		getBroker().subscribe(Events.ADDITIONAL_PLAN_LOADED,
+				reloadTitleboxHandler);
 	}
 
 	@Override
 	@PreDestroy
 	protected void preDestroy() {
 		super.preDestroy();
-		getBroker().unsubscribe(subworkChangedHandler);
+		getBroker().unsubscribe(reloadTitleboxHandler);
 	}
 
 	/**
