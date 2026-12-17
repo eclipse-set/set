@@ -38,7 +38,7 @@ public final class DevelopmentModeHandler {
 		ToolboxConfiguration.setDevelopmentMode(!wasEnabled);
 		logger.info("Development mode: {}", Boolean.valueOf(!wasEnabled)); //$NON-NLS-1$
 		broker.send(Events.DEVELOPMENT_MODE_CHANGED, null);
-		for (final MPart part: openParts) {
+		for (final MPart part : openParts) {
 			if (partService
 					.getRegisteredDescription(part.getElementId()) != null) {
 				partService.showPart(part.getElementId());
