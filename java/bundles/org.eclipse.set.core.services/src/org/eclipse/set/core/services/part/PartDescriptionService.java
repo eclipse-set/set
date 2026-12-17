@@ -32,4 +32,11 @@ public interface PartDescriptionService {
 	 * @return the view type
 	 */
 	ToolboxViewGroup getToolboxViewGroup();
+
+	/**
+	 * @return if it is development only
+	 */
+	default boolean isDevelopmentOnly() {
+		return false;
+	}
 }

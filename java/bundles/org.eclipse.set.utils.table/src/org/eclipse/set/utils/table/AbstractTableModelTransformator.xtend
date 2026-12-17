@@ -50,8 +50,6 @@ abstract class AbstractTableModelTransformator<T> implements TableModelTransform
 
 	protected val static String ITERABLE_FILLING_SEPARATOR = String.format("%n")
 
-	val static boolean DEVELOPMENT_MODE = ToolboxConfiguration.developmentMode
-
 	val static String BLANK = ""
 
 	protected val List<TableError> tableErrors = Collections.
@@ -68,7 +66,7 @@ abstract class AbstractTableModelTransformator<T> implements TableModelTransform
 	 * Place holder for pending implementations.
 	 */
 	def String toDo() {
-		if (DEVELOPMENT_MODE) {
+		if (ToolboxConfiguration.developmentMode) {
 			throw new UnsupportedOperationException("to do")
 		}
 		return NOT_FILLED;
@@ -78,7 +76,7 @@ abstract class AbstractTableModelTransformator<T> implements TableModelTransform
 	 * Place holder for implementation in future plan pro version.
 	 */
 	def String futureVersion() {
-		if (DEVELOPMENT_MODE) {
+		if (ToolboxConfiguration.developmentMode) {
 			throw new UnsupportedOperationException("future Version")
 		}
 		return NOT_FILLED;
@@ -88,7 +86,7 @@ abstract class AbstractTableModelTransformator<T> implements TableModelTransform
 	 * Place holder for missing test data.
 	 */
 	def String noTestData() {
-		if (DEVELOPMENT_MODE) {
+		if (ToolboxConfiguration.developmentMode) {
 			throw new UnsupportedOperationException("no test data")
 		}
 		return NOT_FILLED;
@@ -98,7 +96,7 @@ abstract class AbstractTableModelTransformator<T> implements TableModelTransform
 	 * Place holder for pending specifications.
 	 */
 	def String toBeSpecified() {
-		if (DEVELOPMENT_MODE) {
+		if (ToolboxConfiguration.developmentMode) {
 			throw new UnsupportedOperationException("to be specified")
 		}
 		return NOT_FILLED;

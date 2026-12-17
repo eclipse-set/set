@@ -18,7 +18,6 @@ import org.eclipse.e4.core.contexts.IEclipseContext;
 import org.eclipse.e4.ui.model.application.MApplication;
 import org.eclipse.set.core.services.part.PartDescriptionService;
 import org.eclipse.set.core.services.part.ToolboxPartService;
-import org.eclipse.set.utils.ToolboxConfiguration;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceCardinality;
@@ -48,11 +47,6 @@ public class ToolboxPartServiceContextFunction extends ContextFunction {
 	public void addDescriptionService(
 			final PartDescriptionService descriptionService,
 			final Map<String, Object> properties) {
-		final Object isInDevMode = properties.get("devMode"); //$NON-NLS-1$
-		if (isInDevMode != null && Boolean.parseBoolean(isInDevMode
-				.toString()) != ToolboxConfiguration.isDevelopmentMode()) {
-			return;
-		}
 		descriptions.add(descriptionService);
 		if (partService != null) {
 			partService.put(descriptionService);

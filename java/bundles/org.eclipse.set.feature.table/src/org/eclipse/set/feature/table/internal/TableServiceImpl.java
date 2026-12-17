@@ -265,6 +265,8 @@ public final class TableServiceImpl implements TableService {
 				.stream()
 				.filter(tableInfo -> tablesStatus.get(tableInfo) == null
 						|| !tablesStatus.get(tableInfo).isNonTransformable())
+				.filter(tableInfo -> !tableInfo.isDevMode()
+						|| ToolboxConfiguration.isDevelopmentMode())
 				.toList();
 	}
 

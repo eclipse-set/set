@@ -125,4 +125,9 @@ public interface Events {
 	 * When a table open after Worknotes table - Sxxx
 	 */
 	String RELOAD_WORKNOTES_TABLE = "table/reload/Sxxx";
+
+	/**
+	 * When the development mode is toggled
+	 */
+	String DEVELOPMENT_MODE_CHANGED = "developmentmode/change";
 }

@@ -138,6 +138,17 @@ public class ToolboxConfiguration {
 	}
 
 	/**
+	 * Sets the development mode of the toolbox
+	 * 
+	 * @param enabled
+	 *            whether the development mode is enabled
+	 */
+	public static void setDevelopmentMode(final boolean enabled) {
+		System.setProperty(ToolboxProperties.DEVELOPMENT_MODE,
+				Boolean.toString(enabled));
+	}
+
+	/**
 	 * @return whether a test filling should be generated for the pdf export
 	 */
 	public static boolean isPdfExportTestFilling() {
