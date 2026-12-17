@@ -293,7 +293,7 @@ public class SignalSideDistance {
 				if (isPositiveSideDistance.isPresent()
 						&& isPositiveSideDistance.get().booleanValue()
 						|| position.isPresent() && position
-								.get() == ENUMLinksRechts.ENUM_LINKS_RECHTS_LINKS) {
+								.get() == ENUMLinksRechts.ENUM_LINKS_RECHTS_RECHTS) {
 					return -90;
 				}
 				return 90;
