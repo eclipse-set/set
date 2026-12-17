@@ -66,7 +66,8 @@ public class Messages {
 	public String AttachmentTable_UnsupportFormatMsg;
 
 	/**
-	 * Der ausgewählte Anhang hat keine Binärdatei.
+	 * Die zugehörige Anhangs-Datei fehlt im media-Verzeichnis des
+	 * PlanPro-Exports.
 	 */
 	public String AttachmentTable_MissingBinaryDataMsg;
 
