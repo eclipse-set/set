@@ -16,11 +16,11 @@
     "test:e2e:update": "npm run test:e2e:docker -- bash -c 'npm ci && npm run test:e2e -- -u'"
   },
   "dependencies": {
-    "@turf/boolean-disjoint": "^7.4.0",
-    "@turf/boolean-within": "^7.4.0",
-    "@turf/difference": "^7.4.0",
-    "@turf/helpers": "^7.4.0",
-    "@turf/intersect": "^7.4.0",
+    "@turf/boolean-disjoint": "^7.5.1",
+    "@turf/boolean-within": "^7.5.1",
+    "@turf/difference": "^7.5.1",
+    "@turf/helpers": "^7.5.1",
+    "@turf/intersect": "^7.5.1",
     "axios": "^1.21.1",
     "geojson": "^0.5.0",
     "material-design-icons": "^3.0.1",
