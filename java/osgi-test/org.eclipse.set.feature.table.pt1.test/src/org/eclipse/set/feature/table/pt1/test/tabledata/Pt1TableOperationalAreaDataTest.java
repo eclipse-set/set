@@ -140,7 +140,7 @@ public class Pt1TableOperationalAreaDataTest extends AbstractPt1TableDataTest {
 			}
 
 			whenExistReferenceCSV();
-			thenRowAndColumnCountEqualReferenceCSV();
+			thenExpectRowAndColumnCountEqualReferenceCSV();
 			thenExpectTableDataEqualReferenceCSV();
 		};
 	}
@@ -148,7 +148,7 @@ public class Pt1TableOperationalAreaDataTest extends AbstractPt1TableDataTest {
 	@BeforeAll
 	@Override
 	protected void beforeAll() throws Exception {
-		super.beforeAll();
+		super.beforeEach();
 		givenOperationalArea();
 	}
 
